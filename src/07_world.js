@@ -83,7 +83,7 @@ document.querySelectorAll('[data-b]').forEach(el=>{const b=el.dataset.b;
 (function dpad(){const el=$('#dpad'),zone=$('#cl'),arms={0:$('.d',el),1:$('.l',el),2:$('.r',el),3:$('.u',el)};let cur=[],pid=null;
   /* secteurs : 54° pour chaque direction, 36° pour chaque diagonale */
   const at=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;if(Math.hypot(x,y)<.08)return[];const h_=x<0?1:2,v=y<0?3:0,a=Math.abs(x),b=Math.abs(y),m=a>b?h_:v;return Math.min(a,b)>Math.max(a,b)*.51&&!UI.focus?[m,m===h_?v:h_]:[m]};
-  const set=l=>{for(const d of cur)if(!l.includes(d)){dirUp(d);arms[d].classList.remove('on')}for(const d of l)if(!cur.includes(d)){dirDown(d);arms[d].classList.add('on')}cur=l};
+  const set=l=>{for(const d of cur)if(!l.includes(d)){dirUp(d);arms[d].classList.remove('on')}for(const d of l)if(!cur.includes(d)){dirDown(d);arms[d].classList.add('on')}cur=l;tilt(l)};
   /* un nouveau doigt prend toujours la main : la croix ne peut pas rester bloquée */
   zone.addEventListener('pointerdown',e=>{e.preventDefault();auInit();pid=e.pointerId;try{zone.setPointerCapture(pid)}catch(_){}set(at(e))});
   zone.addEventListener('pointermove',e=>{if(e.pointerId===pid)set(at(e))});

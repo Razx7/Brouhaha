@@ -9,6 +9,7 @@ Bourg-Herbette, le village le plus bruyant du monde, perd peu à peu ses sons. C
 - jour, nuit, pluie, et un compagnon qui vous suit
 - déplacement en 8 directions
 - 3 emplacements de sauvegarde, enregistrement automatique, copie de secours et code de partie à recopier d'un appareil à l'autre
+- console translucide en 6 couleurs, LED et haut-parleurs qui suivent la musique (Réglages → Coque)
 - images, musiques et cris créés par le code
 
 | Action | Clavier | Console |
