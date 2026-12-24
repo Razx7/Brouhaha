@@ -1,21 +1,26 @@
 # Brouhaha
 
-Un petit jeu d'aventure en pixel art, en **un seul fichier** (`index.html`), jouable au clavier et au tactile.
-Deux écrans empilés comme une console portable : le village et les combats en haut, les menus et les boutons en bas.
-Tous les graphismes, personnages et sons sont dessinés / synthétisés en code (aucune ressource externe).
+Jeu d'aventure en pixel art, jouable au clavier et au tactile, dans un seul fichier : ouvrez `index.html`.
 
-## Jouer
-Ouvrir `index.html` dans un navigateur (ou via GitHub Pages).
+Bourg-Herbette, le village le plus bruyant du monde, perd peu à peu ses sons. Choisissez un Brouha, gagnez les trois carillons des gardiens et découvrez ce qui se cache dans la Grotte du Silence.
 
-| Action | Clavier | Tactile |
+- 5 régions, 6 intérieurs, 24 créatures originales, évolutions, dresseurs, quêtes et boutique
+- combats au tour par tour et en rythme : appuyez quand l'anneau rejoint le cercle, et remplissez la jauge de Vacarme
+- jour, nuit, pluie, et un compagnon qui vous suit
+- images, musiques et cris créés par le code
+
+| Action | Clavier | Console |
 |---|---|---|
-| Se déplacer | flèches, ZQSD ou WASD | croix directionnelle |
-| Valider / parler | Entrée, Espace, E | A |
-| Annuler / courir (maintenu) | Retour, Échap, X | B |
+| Se déplacer | Flèches, ZQSD | Croix |
+| Parler, valider | Entrée, Espace, E | A |
+| Annuler, courir (maintenir) | Échap, Retour, Maj | B |
 | Menu | M, Tab | X ou START |
-| Marche / course auto | C | Y |
+| Course automatique | C | Y |
 | Son | P | SELECT |
+| Plein écran | F | Plein écran |
 
-## But
-Va voir la Prof. Mirabelle (toit vert) pour choisir ton partenaire, explore les hautes herbes,
-affaiblis les Brouhas sauvages et capture-les avec tes capsules pour remplir le Brouhadex (8 espèces).
+## Développement
+
+Les sources sont dans `src/`. Après une modification : `node tools/build.mjs` régénère `index.html`.
+
+Police : Jersey (licence OFL, voir `src/FONT-LICENSE.txt`), embarquée dans le fichier.
