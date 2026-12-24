@@ -13,16 +13,19 @@ function matAt(map,px,py){ // px,py en pixels monde
   if(m.includes(8)){return map.m(Math.floor(px/TS),Math.floor(py/TS))===8?8:matNo8(m,w)}
   return matNo8(m,w)}
 function matNo8(m,w){let best=-1,bp=-9;for(let i=0;i<4;i++){let s=0;for(let j=0;j<4;j++)if(m[j]===m[i])s+=w[j];if(m[i]===8)s=0;const v=s+PRI[m[i]]*.012;if(v>bp){bp=v;best=m[i]}}return best===-1?2:best}
-function chunk(map,cxn,cyn){const key=cxn+','+cyn;if(map.chunks[key])return map.chunks[key];
+function chunk(map,cxn,cyn){const key=cxn+','+cyn;if(map.chunks[key])return map.chunks[key];const g=chunkGen(map,cxn,cyn);while(!g.next().done);return map.chunks[key]}
+function* chunkGen(map,cxn,cyn){const key=cxn+','+cyn;
   const W=CH,Hh=CH+MG*2,ox=cxn*CH,oy=cyn*CH-MG,M=new Uint8Array(W*Hh),pal=(PAL_G[map.pal]||PAL_G.village).map(rgb),sd=seedOf(map.id)&1023;
-  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const X=ox+x,Y=oy+y,j=(noise2(X/9,Y/9,sd)-.5)*11+(hash(X>>1,Y>>1,3)-.5)*3,k=(noise2(X/9,Y/9,sd+1)-.5)*11;M[y*W+x]=matAt(map,X+j,Y+k)}
+  /* une case entourée de la même matière n'a pas besoin du calcul de bord */
+  const tx0=ox/TS,ty0=Math.floor(oy/TS),tw_=W/TS,U_=[];for(let y=0;y<=Hh/TS+1;y++)for(let x=0;x<tw_;x++){const X=tx0+x,Y=ty0+y,a=map.m(X,Y);let u=a;for(let j=-1;j<2&&u>=0;j++)for(let i=-1;i<2;i++)if(map.m(X+i,Y+j)!==a){u=-1;break}U_.push(u)}
+  for(let y=0;y<Hh;y++){if((y&7)===7)yield;const uy=(Math.floor((oy+y)/TS)-ty0)*tw_;for(let x=0;x<W;x++){const u=U_[uy+(x>>5)];if(u>=0){M[y*W+x]=u;continue}const X=ox+x,Y=oy+y,j=(noise2(X/9,Y/9,sd)-.5)*11+(hash(X>>1,Y>>1,3)-.5)*3,k=(noise2(X/9,Y/9,sd+1)-.5)*11;M[y*W+x]=matAt(map,X+j,Y+k)}}yield;
   /* distances verticales : berge (sous la terre), paroi (au-dessus du sol) */
   const up=new Int16Array(W*Hh),dn=new Int16Array(W*Hh),ru=new Int16Array(W*Hh);
   for(let x=0;x<W;x++){let a=99,r=99;for(let y=0;y<Hh;y++){const i=y*W+x,m=M[i];if(m===2)up[i]=++a;else{a=0;up[i]=0}if(m===7){r=0;ru[i]=0}else ru[i]=++r}let b=99;for(let y=Hh-1;y>=0;y--){const i=y*W+x;if(M[i]===7)dn[i]=++b;else{b=0;dn[i]=0}}}
   const[c,g]=mkCanvas(CH,CH),im=g.createImageData(CH,CH),D=im.data,T=(o,a,f=1)=>{D[o]=a[0]*f;D[o+1]=a[1]*f;D[o+2]=a[2]*f;D[o+3]=255};
   const C=x=>rgb(x),sand=[C('#d9b878'),C('#ecd296'),C('#f7e4b0')],dirt=[C('#b98d58'),C('#d3aa6e'),C('#e4c284'),C('#f0d59c')],wat=[C('#2a6fc0'),C('#3a8ad8'),C('#4fa4ea'),C('#8fd6fb')],bank=[C('#6a4632'),C('#8a6242'),C('#a97d52')];
   const isCave=map.pal==='grotte',rockT=isCave?[C('#2b2744'),C('#343052'),C('#3e3a60')]:[C('#6f8f46'),C('#82a350'),C('#97b65c')],rockF=isCave?[C('#3a3458'),C('#4c4670'),C('#625b88'),C('#7d76a2')]:[C('#7a5a4a'),C('#96735a'),C('#b08c6a'),C('#cbab84')],cave=[C('#5a5478'),C('#686288'),C('#777098'),C('#8b84aa')],stone=[C('#8f8a96'),C('#b3adb6'),C('#c8c3c9'),C('#dedad9')],rock=[C('#a08468'),C('#b4977a'),C('#c6ab8c'),C('#d8c0a0')],wood=[C('#7a5236'),C('#a87648'),C('#c08c56'),C('#d8a86c')];
-  for(let y=0;y<CH;y++)for(let x=0;x<CH;x++){const i=(y+MG)*W+x,X=ox+x,Y=cyn*CH+y,m=M[i],o=(y*CH+x)*4,L=x?M[i-1]:m,Rr=x<W-1?M[i+1]:m,U=M[i-W],Dn=M[i+W];let f=1;
+  yield;for(let y=0;y<CH;y++){if((y&7)===7)yield;for(let x=0;x<CH;x++){const i=(y+MG)*W+x,X=ox+x,Y=cyn*CH+y,m=M[i],o=(y*CH+x)*4,L=x?M[i-1]:m,Rr=x<W-1?M[i+1]:m,U=M[i-W],Dn=M[i+W];let f=1;
     if(m===0){const n=noise2(X/38,Y/38,5)*.7+noise2(X/11,Y/11,6)*.3+(((X+Y)&1)?.03:-.03);T(o,pal[n>.62?2:n>.36?1:0]);if((U===1||U===3||U===2)&&U!==0)T(o,pal[3]);if(Dn!==0&&Dn!==7)T(o,pal[0],.82);else if((L!==0||Rr!==0)&&L!==7&&Rr!==7)T(o,pal[0],.92)}
     else if(m===1){const n=noise2(X/16,Y/16,8)*.75+hash(X>>1,Y>>1,9)*.25;T(o,dirt[n>.7?3:n>.42?2:1]);if(U===0||L===0)T(o,dirt[0]);else if(M[i-2*W]===0||(x>1&&M[i-2]===0))T(o,dirt[0],1.1)}
     else if(m===3){const n=noise2(X/20,Y/8+Math.sin(X/22)*1.4,8);T(o,sand[n>.62?2:n>.3?1:0]);if(U===0)T(o,sand[0],.88);if(Dn===2)T(o,sand[0],.8)}
@@ -33,8 +36,8 @@ function chunk(map,cxn,cyn){const key=cxn+','+cyn;if(map.chunks[key])return map.
     else if(m===8){const l=map.m(Math.floor((X-1)/TS),Math.floor(Y/TS)),p=Y%8,sx=hash(Y>>3,X>>5,1);T(o,wood[p===0?0:p===1?3:sx>.5?2:1]);if(hash(X>>3,Y>>3,7)>.9&&p===4)T(o,wood[0]);if(M[i-W]!==8)T(o,wood[0],.7);if(L!==8||Rr!==8)T(o,wood[0],.8)}
     else{const d=dn[i];if(d<=26){const bl=Math.floor((X+noise2(X/7,Y/9,3)*9)/11),v=hash(bl,Math.floor((d+hash(bl,1,2)*8)/9),6),lx=(X+noise2(X/7,Y/9,3)*9)%11;T(o,rockF[v>.7?3:v>.38?2:1],d<4?.72:1);if(lx<1.2)T(o,rockF[0]);if(d>=25)T(o,rockF[3],1.12);if(d===1)T(o,rockF[0],.6)}
       else{const n=noise2(X/26,Y/26,5)+(((X+Y)&1)?.03:-.03);T(o,rockT[n>.6?2:n>.36?1:0]);if(d===27)T(o,rockT[2],1.18);if(U!==7&&U!==undefined)T(o,rockT[2],1.2);if(L!==7||Rr!==7)T(o,rockT[0],.75)}}
-    if(m!==7&&m!==2){const q=ru[i];if(q<9){const k=q<6?.68:.84;D[o]*=k;D[o+1]*=k*.97;D[o+2]*=k*1.1}}}
-  g.putImageData(im,0,0);
+    if(m!==7&&m!==2){const q=ru[i];if(q<9){const k=q<6?.68:.84;D[o]*=k;D[o+1]*=k*.97;D[o+2]*=k*1.1}}}}
+  g.putImageData(im,0,0);yield;
   /* touffes, cailloux, coquillages : semis sur grille perturbée */
   const at=(X,Y)=>{const x=X-ox,y=Y-oy;return x<3||y<3||x>=W-4||y>=Hh-4?-1:M[y*W+x]};
   for(let gy=0;gy<CH/10;gy++)for(let gx=0;gx<CH/10;gx++){const wx=cxn*100+gx,wy=cyn*100+gy,X=ox+gx*10+Math.floor(hash(wx,wy,1)*9),Y=cyn*CH+gy*10+Math.floor(hash(wx,wy,2)*9),r=hash(wx,wy,3),m=at(X,Y),x=X-ox,y=Y-cyn*CH;if(at(X+3,Y+2)!==m||at(X-2,Y)!==m)continue;

@@ -51,11 +51,13 @@ function renderBattle(){layoutBattle();const W=VW,H=VH;let sx=0,sy=0;if(B.shake>
   for(const p of B.parts)drawPart(p);
   for(const b of B.bolts){cx.fillStyle=b.l>4?'#fff':'#ffe95c';let x=b.x;for(let y=-4;y<b.y;y+=3){x+=hash(y,b.s,b.l>>2)*9-4.5;cx.fillRect(x-1|0,y,b.w,4)}}
   if(WX.rain>.1&&B.scene!=='grotte')drawRain(WX.rain,.45);
+  cx.restore()}
+function hudBattle(){const W=VW,H=VH;if(!B.kf)return;
   if(B.fo.vis&&B.foe)infoBox(5-Math.round(B.intro*180),5,B.bw,B.foe,B.hpd.foe,false);
   if(B.tr&&B.team)B.team.forEach((c,i)=>{cx.globalAlpha=c.hp>0?1:.35;cx.drawImage(grelot(10),8+i*12-Math.round(B.intro*180),39)});cx.globalAlpha=1;
   if(B.al.vis&&B.ally)infoBox(W-B.bw-6,H-(H>230?122:104),B.bw,B.ally,B.hpd.ally,true);
   for(const n of B.nums){const q=1-n.l/n.max;txt(n.t,n.x,n.y-easeOut(Math.min(1,q*2))*22,{size:n.z||16,b:1,align:'center',color:n.c,line:'#2b2147'})}
-  if(RH.on)RH.draw();cx.restore()}
+  if(RH.on)RH.draw()}
 function tickBattle(){if(B.shake>0)B.shake=Math.max(0,B.shake-.45);for(const k of['fo','al'])if(B[k].white>0)B[k].white--;
   for(const p of B.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g||0;if(p.dr){p.vx*=p.dr;p.vy*=p.dr}p.l--}B.parts=B.parts.filter(p=>p.l>0);
   for(const w of B.waves)w.r+=w.v;B.waves=B.waves.filter(w=>w.r<w.max);for(const b of B.bolts)b.l--;B.bolts=B.bolts.filter(b=>b.l>0);for(const n of B.nums)n.l--;B.nums=B.nums.filter(n=>n.l>0)}
