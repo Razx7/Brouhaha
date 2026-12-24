@@ -28,6 +28,12 @@ const CHAR={
  victor:{skin:'#a86a44',hair:'#4a3a34',hs:'court',top:'#c8783a',pants:'#4a5468',shoe:'#2a2630',apron:'#7a5238',hat:'casque',hatc:'#ffb03a',beard:1,eye:'#d87a1a'},
  skieur:{skin:'#f0c0a0',hair:'#8a4a2a',hs:'court',top:'#e84a6a',pants:'#3a4a7a',shoe:'#ffd34a',hat:'bandeau',hatc:'#4ad0d8',scarf:'#fff4dc',eye:'#4a3a2a'},
  ouvrier:{skin:'#d89a6c',hair:'#3a2a24',hs:'chauve',top:'#e8a83a',pants:'#4a5a78',shoe:'#3a2f2a',vest:'#5a6a88',beard:1,eye:'#4a3a2a'},
+ nurse3:{skin:'#a86a44',hair:'#5a2f4a',hs:'long',top:'#fff0dc',pants:'#d8743a',shoe:'#a8502a',apron:'#ffb060',dress:1,eye:'#8a4a2a'},
+ nomade:{skin:'#b87a4c',hair:'#3a2a30',hs:'bob',top:'#f4e4c0',pants:'#c8743a',shoe:'#6a4028',coat:'#e8c890',scarf:'#3a8ac8',eye:'#4a3022'},
+ sahel:{skin:'#8a5432',hair:'#2a2030',hs:'court',top:'#d84a3a',pants:'#f4dcb0',shoe:'#5a3824',coat:'#fff0d0',scarf:'#ffb42e',beard:1,eye:'#d8862a'},
+ berger:{skin:'#f4cfb0',hair:'#a8c8f0',hs:'meches',top:'#ffffff',pants:'#7aa0d8',shoe:'#f0d8a0',scarf:'#ffc0d8',eye:'#5a8ad8'},
+ celeste:{skin:'#f8dcd0',hair:'#ffe6a0',hs:'long',top:'#e4ecff',pants:'#8a9af0',shoe:'#ffd45a',dress:1,hat:'bandeau',hatc:'#ffd45a',scarf:'#b8a8ff',eye:'#6a6af0'},
+ reflet:{skin:'#6a62a8',hair:'#241c4a',hs:'pointes',top:'#ff4ab0',pants:'#2a2358',shoe:'#5af0ff',hat:'casque',hatc:'#5af0ff',scarf:'#3a2f7a',eye:'#5af0ff'},
 };
 const PEO={};let REC=null;/* atelier 3D : quand il est actif, le dessin est enregistré pour être mis en volume */
 /* sprite 32×40, pieds à y=38 ; fr : 0 repos, 1/3 enjambées, 2 passage */

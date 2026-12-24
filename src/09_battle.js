@@ -72,7 +72,7 @@ const RH={on:false,res:null,t0:0,D:820,q:0,T:26,
  draw(){if(this.done)return;const P=this.def?AL:FO,x=P.x,y=P.y-34,n=Math.abs(this.now()-1)*this.D<62;ringPx(x,y,this.T,'#2b2147',4);ringPx(x,y,this.T,n?'#ffe95c':'#ffffff',2);ringPx(x,y,this.rad(),this.def?'#7fd8ff':'#ff8f4a',3)}};
 
 /* ---------- effets par type ---------- */
-const FXC={Flore:['#4fae4a','#8fe070','#c8f59a'],Braise:['#ff5a2a','#ff9a3a','#ffe06a'],Onde:['#3b8fe0','#8fd0ff','#e0f8ff'],Éclair:['#ffe95c','#fff6b0','#ffffff'],Roc:['#a08468','#c8ab8c','#7a6050'],Vent:['#8fe0ec','#d8fbff','#ffffff'],Ombre:['#6a4ac0','#a07cf0','#2a1a5a'],Neutre:['#ffffff','#ffe9a8','#ffc0a0'],Givre:['#8fd0ff','#d8f2ff','#ffffff'],Acier:['#c8d4e8','#ffb04a','#ffffff']};
+const FXC={Flore:['#4fae4a','#8fe070','#c8f59a'],Braise:['#ff5a2a','#ff9a3a','#ffe06a'],Onde:['#3b8fe0','#8fd0ff','#e0f8ff'],Éclair:['#ffe95c','#fff6b0','#ffffff'],Roc:['#a08468','#c8ab8c','#7a6050'],Vent:['#8fe0ec','#d8fbff','#ffffff'],Ombre:['#6a4ac0','#a07cf0','#2a1a5a'],Neutre:['#ffffff','#ffe9a8','#ffc0a0'],Givre:['#8fd0ff','#d8f2ff','#ffffff'],Acier:['#c8d4e8','#ffb04a','#ffffff'],Astral:['#8a8aff','#5af0ff','#fff2a0']};
 async function moveFx(type,side,loud){const A=side==='ally'?AL:FO,T=side==='ally'?FO:AL,ka=side==='ally'?B.ka:B.kf,ax=A.x,ay=A.y-30*ka,tx=T.x,ty=T.y-28*(side==='ally'?B.kf:B.ka),C=FXC[type],P=(o)=>B.parts.push({g:0,l:30,max:30,s:3,c:pick(C),vx:0,vy:0,...o}),dx=tx-ax,dy=ty-ay;
   if(loud){SFX.charge();for(let i=0;i<4;i++){B.waves.push({x:ax,y:ay,r:4,v:3.2,max:150,c:C[i%3],w:3});for(let k=0;k<5;k++)P({x:ax,y:ay,vx:dx/34+(Math.random()-.5)*3,vy:dy/34-1.5*Math.random()-.4,g:.05,l:38,max:38,sh:'note'});await sleep(120)}}
   const fly=(n,f,gap)=>(async()=>{for(let i=0;i<n;i++){f(i);await sleep(gap)}})();
@@ -84,6 +84,7 @@ async function moveFx(type,side,loud){const A=side==='ally'?AL:FO,T=side==='ally
   else if(type==='Vent')await fly(7,i=>P({x:ax,y:ay+rnd(-10,10),vx:dx/16,vy:dy/16,l:18,max:22,sh:'slash',s:rnd(7,12)}),40);
   else if(type==='Ombre'){animate(200,t=>B.dark=.5*t);for(let i=0;i<20;i++){const a=i/20*6.283;P({x:tx+Math.cos(a)*52,y:ty+Math.sin(a)*40,vx:-Math.cos(a)*2.4,vy:-Math.sin(a)*1.9,l:22,max:26,s:4})}await sleep(340);animate(260,t=>B.dark=.5*(1-t))}
   else if(type==='Givre'){for(let i=0;i<16;i++){P({x:tx+rnd(-46,46),y:ty-70-rnd(0,40),vx:rnd(-6,6)/10,vy:5,l:20,max:24,sh:'shard',s:rnd(3,6)});if(i%2)await sleep(26)}}
+  else if(type==='Astral'){animate(220,t=>B.dark=.55*t);for(let i=0;i<18;i++){const a=i*.7,q=1-i/18;P({x:tx+Math.cos(a)*70*q,y:ty+Math.sin(a)*52*q,vx:0,vy:-.3,l:26-i*.6|0,max:26,s:3,sh:i%3?undefined:'note'});B.waves.push({x:tx,y:ty,r:60*q+4,v:-.6,max:90,c:C[i%3]});await sleep(24)}animate(260,t=>B.dark=.55*(1-t))}
   else if(type==='Acier'){SFX.clang();for(let i=0;i<26;i++){const a=Math.random()*6.283,v=2+Math.random()*4;P({x:tx,y:ty,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,g:.18,l:rnd(12,26),max:26,s:2})}await sleep(60)}
   await sleep(type==='Neutre'?20:130);
   for(let i=0;i<18;i++){const a=Math.random()*6.283,v=1+Math.random()*2.6;P({x:tx,y:ty,vx:Math.cos(a)*v,vy:Math.sin(a)*v,dr:.93,l:rnd(14,26),max:26,s:rnd(2,4),sh:type==='Flore'?'leaf':type==='Roc'?'rock':undefined})}
@@ -182,7 +183,7 @@ async function doItem(a){const it=ITEMS[a.k];if(!it.cap){const c=G.team[a.i],q=a
   SFX.hit();B.cap=null;B.fo.vis=true;B.fo.white=10;B.fo.y=0;await animate(260,t=>B.fo.s=.1+.9*easeBack(t));cry(f.id);await say(['Il n’a même pas tendu l’oreille !','Il a hésité… puis s’est ravisé !','Presque ! Il fredonnait déjà !'][n],{auto:900});return foeTurn()}
 async function doRun(){if(Math.random()<clamp(.6+(B.ally.spd-B.foe.spd)/60,.35,.97)){SFX.back();await say('Tu t’éclipses sur la pointe des pieds !',{auto:700});return'run'}await say('Impossible de filer !',{auto:700});return foeTurn()}
 async function endBattle(res,scripted){hideDlg();for(const c of G.team)if(c.st==='dodo')c.st=null;
-  if(res==='lose'){await animate(600,t=>G.fade=t);G.scene='world';{const h_=G.flags.refuge==='center2'?'center2':'center';place(h_,6,5,3)}for(const c of G.team){c.hp=c.maxhp;c.st=null}G.money=Math.floor(G.money*.9);warm();playMusic(musicFor(curMap()));G.mode='dialog';refreshExplore();await animate(500,t=>G.fade=1-t);
+  if(res==='lose'){await animate(600,t=>G.fade=t);G.scene='world';{const h_=MAPS[G.flags.refuge]?G.flags.refuge:'center';place(h_,6,5,3)}for(const c of G.team){c.hp=c.maxhp;c.st=null}G.money=Math.floor(G.money*.9);warm();playMusic(musicFor(curMap()));G.mode='dialog';refreshExplore();await animate(500,t=>G.fade=1-t);
     await say('Tes Brouhas n’avaient plus de voix. Repose-toi un peu… Voilà, ils vont mieux !',{name:'Soigneuse Flora',char:'nurse'})}
   else{await animate(320,t=>G.fade=t);B.fo.vis=B.al.vis=false;G.scene='world';playMusic(musicFor(curMap()));if(res==='win'||res==='caught')for(const c of G.team){const s=SP[c.id];if(s.evo!=null&&c.lvl>=s.evoL&&c.hp>0)await evolve(c)}
     G.mode='dialog';refreshExplore();await animate(320,t=>G.fade=1-t)}
