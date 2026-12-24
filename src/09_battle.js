@@ -91,7 +91,7 @@ async function battleOpen(foe,tr,scene){G.mode='battle';IN.stack=[];stopMusic();
   G.seen.add(foe.id);B.hpd.foe=foe.hp;B.hpd.ally=B.ally.hp;B.xpf=B.ally.xp/needXp(B.ally.lvl);layoutBattle();G.scene='battle';G.fade=1;G.fxT=0;battleIdle();playMusic(tr?(tr.boss?'boss':'duel'):'battle')}
 const sceneOf=()=>curMap().indoor?'village':G.map;
 async function startWild(){const m=curMap(),tot=m.wild.r.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot,pk=m.wild.r[0];for(const q of m.wild.r){if((r-=q[1])<0){pk=q;break}}
-  const foe=mkCreature(pk[0],Math.max(2,pk[2]+rnd(-1,2)));await battleOpen(foe,null,sceneOf());B.fo.vis=true;B.fo.x=VW*.6;animate(420,t=>G.fade=1-t);animate(800,t=>B.intro=1-easeOut(t));await animate(800,t=>B.fo.x=VW*.6*(1-easeOut(t)));cry(foe.id);
+  const foe=mkCreature(pk[0],Math.max(2,pk[2]+rnd(-1,1)));await battleOpen(foe,null,sceneOf());B.fo.vis=true;B.fo.x=VW*.6;animate(420,t=>G.fade=1-t);animate(800,t=>B.intro=1-easeOut(t));await animate(800,t=>B.fo.x=VW*.6*(1-easeOut(t)));cry(foe.id);
   await say(`Un ${cname(foe)} sauvage apparaît !`,{auto:900});await sendOut(B.ally,true);await endBattle(await battleLoop())}
 async function startTrainer(n,team,o={}){const list=team.map(([id,l])=>mkCreature(id,l));B.team=list;await battleOpen(list[0],{...n,...o,boss:o.boss},sceneOf());
   animate(420,t=>G.fade=1-t);if(o.boss){B.fo.vis=true;B.fo.a=0;animate(900,t=>B.intro=1-t);await animate(1200,t=>{B.fo.a=t;B.dark=.5*(1-t)});cry(23);B.shake=8;await say('Mutisse étouffe le moindre bruit !',{auto:1100})}
