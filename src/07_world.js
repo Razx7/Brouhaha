@@ -58,6 +58,9 @@ const heldDir=()=>IN.stack.length?IN.stack[IN.stack.length-1]:null;
 /* somme des directions tenues ; la plus récente gagne sur chaque axe */
 const vec=l=>{let x=0,y=0;for(const d of l){const[a,b]=DIRV[d];if(a)x=a;if(b)y=b}return x||y?[x,y]:null};
 function dirDown(d){const n=performance.now();IN.pending=IN.pending&&n-IN.pt<45?[...IN.pending,d]:[d];IN.pt=n;if(!IN.stack.includes(d))IN.stack.push(d);if(UI.focus)uiNav(d)}
+/* tout relâcher : appelé dès qu'on n'est plus certain qu'une touche ou un doigt est encore posé */
+const HELD=new Map();let padOff=()=>{};
+function releaseAll(){HELD.clear();IN.stack=[];IN.pending=null;IN.run=false;padOff();document.querySelectorAll('[data-b].on').forEach(e=>e.classList.remove('on'))}
 addEventListener('click',()=>auInit(),true);addEventListener('touchend',()=>auInit(),true);/* sur mobile, le son ne démarre qu'au relâchement */
 function dirUp(d){IN.stack=IN.stack.filter(x=>x!==d)}
 function press(b){auInit();
@@ -70,25 +73,30 @@ function press(b){auInit();
 function toggleMute(){setMute(!AU.muted);refreshExplore();SFX.ok()}
 const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'up',w:'up',s:'down',q:'left',a:'left',d:'right'};
 const KBTN={Enter:'a',' ':'a',e:'a',j:'a',Backspace:'b',Escape:'b',x:'b',k:'b',m:'x',Tab:'x',i:'x',c:'y',p:'select'};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='TEXTAREA')return;const k=e.key.length===1?e.key.toLowerCase():e.key;auInit();
-  if(KEYS[k]){e.preventDefault();if(!e.repeat||UI.focus)dirDown(DIRN[KEYS[k]]);return}
+addEventListener('keydown',e=>{if(e.key==='Meta'||e.key==='Alt'||e.key==='Control'||e.key==='ContextMenu'){releaseAll();return}if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='TEXTAREA')return;const k=e.key.length===1?e.key.toLowerCase():e.key;auInit();
+  if(KEYS[k]){e.preventDefault();const d=DIRN[KEYS[k]];HELD.set(e.code||k,d);if(!e.repeat||UI.focus)dirDown(d);return}
   if(k==='f'&&!e.repeat){$('#fs').click();return}
   if(k==='Shift'){IN.run=true;return}
   if(KBTN[k]){e.preventDefault();if(!e.repeat){if(KBTN[k]==='b')IN.run=true;press(KBTN[k])}}});
-addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(KEYS[k])dirUp(DIRN[KEYS[k]]);if(k==='Shift'||KBTN[k]==='b')IN.run=false});
-addEventListener('blur',()=>{IN.stack=[];IN.run=false});
+/* on suit la touche physique (code) : son caractère peut changer entre l'appui et le relâchement */
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key,c=e.code||k,d=HELD.has(c)?HELD.get(c):KEYS[k]?DIRN[KEYS[k]]:null;HELD.delete(c);if(d!=null&&![...HELD.values()].includes(d))dirUp(d);if(e.key==='Meta')releaseAll();if(k==='Shift'||KBTN[k]==='b')IN.run=false});
+for(const n of['blur','contextmenu','pagehide'])addEventListener(n,releaseAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+/* plus aucun doigt sur l'écran : rien ne peut rester enfoncé */
+for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(!e.touches.length){padOff();if(!HELD.size){IN.stack=[];IN.run=false}}},true);
 document.querySelectorAll('[data-b]').forEach(el=>{const b=el.dataset.b;
   el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');if(b==='b')IN.run=true;press(b);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});
   const up=()=>{el.classList.remove('on');if(b==='b')IN.run=false};for(const n of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(n,up)});
 (function dpad(){const el=$('#dpad'),zone=$('#cl'),arms={0:$('.d',el),1:$('.l',el),2:$('.r',el),3:$('.u',el)};let cur=[],pid=null;
   /* secteurs : 54° pour chaque direction, 36° pour chaque diagonale */
   const at=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;if(Math.hypot(x,y)<.08)return[];const h_=x<0?1:2,v=y<0?3:0,a=Math.abs(x),b=Math.abs(y),m=a>b?h_:v;return Math.min(a,b)>Math.max(a,b)*.51&&!UI.focus?[m,m===h_?v:h_]:[m]};
-  const set=l=>{for(const d of cur)if(!l.includes(d)){dirUp(d);arms[d].classList.remove('on')}for(const d of l)if(!cur.includes(d)){dirDown(d);arms[d].classList.add('on')}cur=l;tilt(l)};
+  const set=l=>{for(const d of cur)if(!l.includes(d)){dirUp(d);arms[d].classList.remove('on')}for(const d of l)if(!cur.includes(d)){dirDown(d);arms[d].classList.add('on')}if(cur.length)IN.pending=null;cur=l;tilt(l)};
   /* un nouveau doigt prend toujours la main : la croix ne peut pas rester bloquée */
   zone.addEventListener('pointerdown',e=>{e.preventDefault();auInit();pid=e.pointerId;try{zone.setPointerCapture(pid)}catch(_){}set(at(e))});
   zone.addEventListener('pointermove',e=>{if(e.pointerId===pid)set(at(e))});
-  const end=e=>{if(e.pointerId!==pid)return;pid=null;set([])};for(const n of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(n,end);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){pid=null;set([]);IN.stack=[];IN.run=false}})})();
+  padOff=()=>{pid=null;if(cur.length)set([])};
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;set([])};for(const n of['pointerup','pointercancel'])addEventListener(n,end,true);for(const n of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(n,end);
+  /* souris : bouton lâché hors de la fenêtre */
+  addEventListener('pointermove',e=>{if(pid===e.pointerId&&e.pointerType==='mouse'&&!e.buttons)end(e)},true)})();
 /* dans une page intégrée, le clavier n'arrive qu'une fois la fenêtre active */
 addEventListener('pointerdown',()=>{try{window.focus()}catch(_){}},true);try{window.focus()}catch(_){}
 /* menus : l'action part dès l'appui ; dans les listes qui défilent, elle attend le relâchement */
@@ -117,7 +125,7 @@ function updateNpcs(){const m=curMap();for(const n of npcsOf(m)){
 function updateWorld(){const p=G.p,m=curMap();
   if(p.moving){const sp=Math.round(((IN.run||G.runLock)?6:11)*(p.dx&&p.dy?1.41:1));p.f=(p.f||0)+1;p.prog=Math.min(TS,Math.round(p.f*TS/sp));p.st+=TS/sp;if(p.f<sp)return;p.f=0;
     p.x+=p.dx;p.y+=p.dy;p.prog=0;p.moving=false;G.fol.ox=G.fol.x;G.fol.oy=G.fol.y;afterStep();if(G.mode!=='explore')return;if(IN.act){IN.act=false;interact();if(G.mode!=='explore')return}}
-  const w=vec(IN.stack)||(IN.pending&&vec(IN.pending));IN.pending=null;
+  const w=vec(IN.stack)||(IN.pending&&performance.now()-IN.pt<140?vec(IN.pending):null);IN.pending=null;
   if(!w){p.idle++;p.st=0;return}
   let[dx,dy]=w;const free=(a,b)=>!blocked(p.x+a,p.y+b);
   /* en diagonale, on ne coupe pas les angles : si un côté est pris, on glisse le long de l'obstacle */
