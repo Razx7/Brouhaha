@@ -34,6 +34,13 @@ const CHAR={
  berger:{skin:'#f4cfb0',hair:'#a8c8f0',hs:'meches',top:'#ffffff',pants:'#7aa0d8',shoe:'#f0d8a0',scarf:'#ffc0d8',eye:'#5a8ad8'},
  celeste:{skin:'#f8dcd0',hair:'#ffe6a0',hs:'long',top:'#e4ecff',pants:'#8a9af0',shoe:'#ffd45a',dress:1,hat:'bandeau',hatc:'#ffd45a',scarf:'#b8a8ff',eye:'#6a6af0'},
  reflet:{skin:'#6a62a8',hair:'#241c4a',hs:'pointes',top:'#ff4ab0',pants:'#2a2358',shoe:'#5af0ff',hat:'casque',hatc:'#5af0ff',scarf:'#3a2f7a',eye:'#5af0ff'},
+ nurse4:{skin:'#f0c8a4',hair:'#4a7a5a',hs:'long',top:'#e8fff0',pants:'#4a8a6a',shoe:'#6a4a34',apron:'#a8e0a0',dress:1,eye:'#3a7a5a'},
+ passeur:{skin:'#c89a70',hair:'#8a8a7a',hs:'court',top:'#8aa06a',pants:'#5a5a44',shoe:'#3a3024',coat:'#5a7a5a',hat:'bandeau',hatc:'#c8b46a',beard:1,eye:'#5a6a3a'},
+ melisse:{skin:'#d8a47c',hair:'#2f6a4a',hs:'long',top:'#c8f0a0',pants:'#3a6a5a',shoe:'#5a3a2a',dress:1,scarf:'#ffb0d0',eye:'#4a9a5a'},
+ forgeron:{skin:'#c88a64',hair:'#c8482a',hs:'pointes',top:'#5a4a58',pants:'#3a3040',shoe:'#241c28',apron:'#b86a3a',eye:'#d87a2a'},
+ ferreol:{skin:'#a8683f',hair:'#ff8a3a',hs:'pointes',top:'#3a2f40',pants:'#5a3a34',shoe:'#241c28',coat:'#c8402a',beard:1,scarf:'#ffd24a',eye:'#ffa02a'},
+ archiviste:{skin:'#e8d0c8',hair:'#5a6a9a',hs:'bob',top:'#dfeaf6',pants:'#3a4a7a',shoe:'#24284a',coat:'#6a8ab8',eye:'#4a5a9a'},
+ sourdine:{skin:'#f0dcd8',hair:'#e8e4f4',hs:'long',top:'#3a2f6a',pants:'#2a2250',shoe:'#1d1634',coat:'#5a4a98',scarf:'#c8b8f0',dress:1,eye:'#7a5af0'},
 };
 const PEO={};let REC=null;/* atelier 3D : quand il est actif, le dessin est enregistré pour être mis en volume */
 /* sprite 32×40, pieds à y=38 ; fr : 0 repos, 1/3 enjambées, 2 passage */

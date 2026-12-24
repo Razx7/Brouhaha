@@ -18,6 +18,7 @@ const MOVES={
  'Coup de clé':{t:'Acier',p:50,acc:100},'Marteau-pilon':{t:'Acier',p:85,acc:90},'Blindage':{t:'Acier',p:0,acc:100,fx:{me:['def',1]}},'Tempo d’acier':{t:'Acier',p:70,acc:100},
  'Riff électrique':{t:'Éclair',p:70,acc:95,fx:{para:.15}},'Fausse note':{t:'Neutre',p:75,acc:95,fx:{foe:['def',-1],ch:.3}},'Pluie d’arpèges':{t:'Flore',p:75,acc:95},'Cuivres ardents':{t:'Braise',p:75,acc:95,fx:{brule:.15}},'Chant des fonds':{t:'Onde',p:75,acc:95},'Face B':{t:'Ombre',p:75,acc:95},'Grand Final':{t:'Braise',p:110,acc:85},
  'Rayon d’étoile':{t:'Astral',p:55,acc:100},'Chant céleste':{t:'Astral',p:80,acc:95},'Boucle infinie':{t:'Astral',p:105,acc:90},'Tempête de sable':{t:'Roc',p:85,acc:95},'Aiguillon pincé':{t:'Roc',p:65,acc:100,fx:{para:.2}},'Mirage brûlant':{t:'Braise',p:85,acc:95,fx:{brule:.2}},'Grelots piquants':{t:'Flore',p:85,acc:95},'Orage de laine':{t:'Vent',p:95,acc:90,fx:{para:.15}},'Reflet moqueur':{t:'Ombre',p:85,acc:100,fx:{foe:['def',-1],ch:.3}},'Bug sonore':{t:'Éclair',p:90,acc:95,fx:{para:.2}},
+ 'Air de lyre':{t:'Vent',p:85,acc:100},'Tango du marais':{t:'Onde',p:85,acc:95,fx:{drain:.3}},'Lueur égarée':{t:'Ombre',p:75,acc:100},'Solo de lave':{t:'Braise',p:95,acc:90,fx:{brule:.2}},'Lames de basalte':{t:'Roc',p:95,acc:90},'Cent aiguilles':{t:'Éclair',p:90,acc:95,fx:{para:.15}},'Jet d’encre':{t:'Onde',p:80,acc:100,fx:{foe:['atk',-1],ch:.3}},'Cor des abysses':{t:'Onde',p:95,acc:90},'Pliage coupant':{t:'Neutre',p:90,acc:100},'Glas profond':{t:'Acier',p:95,acc:90},'Souvenir volé':{t:'Ombre',p:85,acc:100,fx:{drain:.3}},'Page blanche':{t:'Ombre',p:110,acc:90},
 };
 const SP=[
  ['Feuillou','Flore',45,49,49,45,64,.45,'Son bourgeon capte le soleil. Il pousse mieux quand on lui parle.',[[1,'Charge'],[1,'Fouet-liane'],[6,'Spore-feuille'],[10,'Vampigraine'],[14,'Berceuse']],8,14],
@@ -72,6 +73,18 @@ const SP=[
  ['Échologue','Ombre',84,88,80,92,165,.28,'Imite tout ce qu’il entend, toi compris. Surtout toi.',[[1,'Face B'],[1,'Cri strident'],[54,'Reflet moqueur'],[58,'Grand Silence']]],
  ['Pixélodie','Éclair',78,102,78,104,170,.26,'Un morceau mal enregistré qui a pris vie. Il saute, il saute, il saute.',[[1,'Riff électrique'],[1,'Fausse note'],[54,'Bug sonore'],[59,'Foudroiement']]],
  ['Larsen','Astral',116,110,98,108,280,.03,'Né le jour où un son s’est entendu lui-même. Il cherche encore qui a parlé en premier.',[[1,'Chant céleste'],[1,'Bug sonore'],[1,'Reflet moqueur'],[58,'Boucle infinie']]],
+ ['Libellyre','Vent',76,92,72,116,175,.28,'Chaque battement d’aile pince une corde. Les soirs d’été, le marais joue sans chef.',[[1,'Bourrasque'],[1,'Rayon d’étoile'],[58,'Berceuse'],[63,'Air de lyre']]],
+ ['Tortinette','Onde',78,72,90,46,145,.34,'Sa carapace est un piano à pouces. Elle ne connaît qu’un air, mais elle y tient.',[[1,'Jet d’eau'],[1,'Carapace'],[58,'Chant des fonds']],54,62],
+ ['Tortango','Onde',108,96,118,58,225,.12,'Danse le tango très, très lentement. Personne n’a jamais osé partir avant la fin.',[[1,'Chant des fonds'],[1,'Carapace'],[60,'Coup de tête'],[62,'Tango du marais'],[68,'Raz-de-chorale']]],
+ ['Follète','Ombre',70,98,70,106,175,.28,'Une chanson dont tout le monde a oublié les paroles. Elle cherche encore la première.',[[1,'Face B'],[1,'Flammèche'],[59,'Lueur égarée'],[64,'Reflet moqueur']]],
+ ['Salamandoline','Braise',82,106,78,102,180,.26,'Accorde sa mandoline dans la lave. Les cordes tiennent. Les spectateurs, moins.',[[1,'Cuivres ardents'],[1,'Échauffement'],[62,'Mirage brûlant'],[66,'Solo de lave']]],
+ ['Magmarimba','Roc',112,102,120,40,190,.2,'Tapez sur son ventre : do, ré, mi. Tapez trop fort : éruption.',[[1,'Éboulement'],[1,'Blindage'],[62,'Cuivres ardents'],[67,'Lames de basalte']]],
+ ['Hérissonde','Éclair',80,100,86,96,180,.26,'Capte toutes les radios du monde. S’endort toujours pendant la météo.',[[1,'Riff électrique'],[1,'Morsure'],[61,'Blindage'],[65,'Cent aiguilles']]],
+ ['Poulpitre','Onde',88,96,82,80,185,.26,'Écrit huit symphonies à la fois. Se trompe de page une fois sur deux.',[[1,'Chant des fonds'],[1,'Face B'],[62,'Jet d’encre'],[67,'Raz-de-chorale']]],
+ ['Hippocor','Onde',84,104,88,90,185,.26,'Sonne le rappel des marées. Les vagues reviennent, un peu vexées.',[[1,'Jet d’eau'],[1,'Cri strident'],[63,'Rayon d’étoile'],[68,'Cor des abysses']]],
+ ['Papirouette','Neutre',74,100,70,118,180,.28,'Une partition qui en a eu assez d’être rangée. Elle s’est pliée toute seule.',[[1,'Fausse note'],[1,'Bourrasque'],[63,'Air de lyre'],[67,'Pliage coupant']]],
+ ['Baudrillon','Acier',102,108,110,48,190,.2,'Sa cloche attire les curieux. Ses dents aussi, mais moins longtemps.',[[1,'Tempo d’acier'],[1,'Morsure'],[64,'Chant des fonds'],[68,'Glas profond']]],
+ ['Oubline','Ombre',118,112,102,112,290,.03,'Elle mange les chansons parce qu’elle n’en a jamais eu à elle. Personne ne lui en avait proposé.',[[1,'Souvenir volé'],[1,'Chant céleste'],[1,'Air de lyre'],[1,'Page blanche']]],
 ].map((a,id)=>({id,name:a[0],t:a[1],hp:a[2],atk:a[3],def:a[4],spd:a[5],xp:a[6],catch:a[7],desc:a[8],learn:a[9],evo:a[10],evoL:a[11]}));
 const ITEMS={
  capsule:{n:'Grelot',ic:'grelot',d:'Son tintement invite un Brouha sauvage à devenir ton ami.',price:60,cap:1},
@@ -80,7 +93,7 @@ const ITEMS={
  elixir:{n:'Sirop de miel',ic:'elixir',d:'Rend 70 PV et soigne brûlure, paralysie et sommeil.',price:120,heal:70,cure:1},
  tisane:{n:'Tisane tonique',ic:'tisane',d:'Remet sur pied un Brouha K.O. avec la moitié de ses PV.',price:180,revive:.5},
 };
-const MAXLV=85,needXp=l=>Math.round(l*12+Math.max(0,l-25)*l*1.1);
+const MAXLV=100,needXp=l=>Math.round(l*12+Math.max(0,l-25)*l*1.1);
 function calc(c){const s=SP[c.id],L=c.lvl,f=b=>Math.floor(2*b*L/100)+5;c.maxhp=Math.floor(2*s.hp*L/100)+L+10;c.atk=f(s.atk);c.def=f(s.def);c.spd=f(s.spd)}
 function movesAt(id,lvl){return[...new Set(SP[id].learn.filter(x=>x[0]<=lvl).map(x=>x[1]))].slice(-4)}
 function mkCreature(id,lvl){const c={id,lvl,xp:0,moves:movesAt(id,lvl)};calc(c);c.hp=c.maxhp;return c}
@@ -89,7 +102,7 @@ const typeMul=(mt,dt)=>(EFF[mt]&&EFF[mt][dt])||1;
 
 /* ===================== CARTES ===================== */
 const MAPS={};
-const SOLIDG=new Set(['~','#','v']),SOLIDO=new Set([...'TPYXBROLSUKHFNGVZAQJ']);
+const SOLIDG=new Set(['~','#','v','l']),SOLIDO=new Set([...'TPYXBROLSUKHFNGVZAQJWIEM']);
 class GMap{
  constructor(id,name,w,h_,base,o={}){Object.assign(this,{id,name,w,h:h_,warps:{},npcs:[],items:[],signs:{},houses:[],chunks:{},deco:[],indoor:false,music:'village',pal:'village',wild:null},o);this.g=Array.from({length:h_},()=>Array(w).fill(base));this.o=Array.from({length:h_},()=>Array(w).fill(''));this.rng=mulberry(seedOf(id)+(o.seed||0));MAPS[id]=this}
  in(x,y){return x>=0&&y>=0&&x<this.w&&y<this.h}
@@ -314,6 +327,48 @@ room('shop3','Souk des Échos',['#############','#############','#eee.bkb.eee#',
  m.npc({x:29,y:29,dir:0,char:'severin',name:'Écho de Séverin',trainer:1,sight:4,fixed:1,team:[[19,55],[9,57]],prize:900,talk:['Chut… Entends-tu les feuilles… les feuilles… les feuilles…'],lose:'… bien beau son… beau son…',after:['(L’écho répète la même phrase, encore et encore.)']}).npc({x:18,y:21,dir:0,char:'ignace',name:'Écho d’Ignace',trainer:1,sight:4,fixed:1,team:[[16,57],[11,58]],prize:940,talk:['PLUS FORT ! PLUS FORT ! PLUS FORT !'],lose:'… fort… fort…',after:['(L’écho grésille.)']}).npc({x:8,y:15,dir:0,char:'coraline',name:'Écho de Coraline',trainer:1,sight:4,fixed:1,team:[[35,57],[13,58],[20,57]],prize:980,talk:['Dis quelque chose… Tu entends ? Tu entends ? Tu entends ?'],lose:'… tasse… tasse…',after:['(L’écho ondule comme de l’eau.)']})
   .npc({x:17,y:6,dir:0,crea:51,name:'Larsen',talk:'larsen',fixed:1,end3:1});
  m.item(27,13,'grelotor',5).item(6,18,'elixir',5).item(30,31,'tisane',3).item(26,14,'elixir',2)})();
+
+/* ===================== CHAPITRE 4 : LA CHANSON OUBLIÉE ===================== */
+room('center4','Refuge des Saules',['#############','#############','#kp..m_..pkk#','#...........#','#..ccccccc..#','#...........#','#h.........h#','#...........#','#p.........p#','######D######'],{wallc:'#d4ecc8',rugs:[[4,6,5,2,'#5a9a6a']],deco:[['fen',3],['horloge',8],['fen',10]]})
+ .npc({x:6,y:3,dir:0,char:'nurse4',name:'Soigneuse Nymphe',talk:'nurse',fixed:1});
+room('shop4','Bazar du Ponton',['#############','#############','#eee.bkb.eee#','#...........#','#...ccccc...#','#...........#','#ee.......bb#','#...........#','#p.........p#','######D######'],{wallc:'#c8dcb0',rugs:[[4,6,5,2,'#8a6a3a']],deco:[['carte',4],['cadre',8]]})
+ .npc({x:6,y:3,dir:0,char:'vendeuse',name:'Lisière, marchande',talk:'shop',fixed:1});
+
+(function marais(){const m=new GMap('marais','Marais des Murmures',48,42,'~',{pal:'marais',music:'marais',amb:'fireflies'}),r=m.rng;m.wild={r:[[52,30,59],[53,30,59],[55,24,60],[42,8,59],[40,8,59]],rate:.12};
+ const p=[[24,38],[24,31],[37,27],[38,17],[25,14],[10,16],[12,6],[21,4],[21,0]];m.path(p,4,'j').blob(24,32,13,5,'d').blob(38,26,7,5,'d').blob(38,16,6,4.6,'d').blob(24,14,7,4.4,'d').blob(10,16,6.4,5,'d').blob(13,6,6,4,'d').blob(22,4,5,3.4,'d').blob(8,31,6,4.4,'d').path([[8,30],[14,31]],3,'b').path([[31,16],[34,17]],3,'b').path([[15,15],[18,14]],3,'b').path([[38,20],[38,22]],3,'b');
+ m.path([[24,37],[24,32],[34,28.5]],2,'j').path([[37,27],[38,23]],2,'j').path([[37,17],[35,17]],2,'j').path([[29,15],[21,15]],2,'j');
+ m.blob(40,27,3.6,2.4,',','d').blob(40,15,3,2,',','d').blob(23,12.6,3.4,1.6,',','d').blob(8,18,3.4,2,',','d').blob(7,31,3.6,2.4,',','d').blob(14,5,2.8,1.6,',','d').blob(20,30,2.4,1.2,',','d');
+ m.rect(22,37,6,5,'b');for(const y of[0,1,2])for(const x of[20,21,22,23])m.set(x,y,'j');
+ m.house('center4',14,33,5,2,{roof:'#5a8a5a',win:[0,3.7],sign:'coeur',scol:'#ff9ac0',wall:'#dfe8c8',flat:1},'center4',6,8);m.house('shop4',30,33,5,2,{roof:'#8a6a3a',win:[0,3.7],sign:'sac',scol:'#ffc23a',wall:'#d8d0a8',flat:1},'shop4',6,8);
+ m.scatter('W',.09,'d').scatter('u',.07,'d').scatter('U',.02,'d').scatter('f',.05,'d').put(21,37,'').put(22,38,'L').put(27,38,'L');
+ m.clear([[24,40],[24.5,34],[16,34]]).clear([[24.5,34],[32,34]]).clear([[24.5,34],[25,31],[37,28],[38.5,18],[25,15],[11,17],[13,7],[21.5,4],[21.5,0]]).clear([[24,34],[20,32],[8,31]]);
+ for(const x of[21,22])m.warp(x,0,'volcan',x-1,41,3);
+ m.npc({x:26,y:40,dir:0,char:'marin',name:'Capitaine Ressac',talk:'ferry',fixed:1}).npc({x:21,y:35,dir:0,char:'zoe',name:'Zoé',talk:'zoe5',fixed:1}).npc({x:39,y:23,dir:0,char:'passeur',name:'Roselin',trainer:1,sight:4,fixed:1,team:[[53,60],[52,60]],prize:1050,talk:['Je chantais pour guider les barques. Trois mots. Je les ai perdus. Tu les as, toi ?'],lose:'La la… la quoi, déjà ?',after:['Les lueurs, sur l’eau : chacune est une chanson que quelqu’un a oubliée.']}).npc({x:28,y:15,dir:2,char:'passeur',name:'Sagne',trainer:1,sight:4,fixed:1,team:[[55,61],[52,61],[53,61]],prize:1100,talk:['On oublie tout, ici. Même de perdre. Vérifions !'],lose:'Ça, je m’en souviendrai.',after:['Mélisse tient une liste de tous les airs du marais. Elle raccourcit chaque nuit.']})
+  .npc({x:9,y:14,dir:0,char:'melisse',name:'Mélisse, gardienne du Marais',trainer:1,sight:0,talk:'g8',fixed:1}).npc({x:21,y:3,dir:0,char:'passeur',name:'Vieux passeur',talk:'gate8',gate:8,fixed:1});
+ m.item(6,29,'grelotor',5).item(41,14,'elixir',4).item(24,11,'tisane',3).item(15,4,'baume',6);m.sign(29,36,'MARAIS DES MURMURES','Merci de noter vos chansons avant d’entrer.')})();
+
+(function volcan(){const m=new GMap('volcan','Mont Basson',46,44,'#',{pal:'volcan',music:'volcan',amb:'sparks'}),r=m.rng;m.wild={r:[[56,34,63],[57,26,64],[58,28,63],[36,6,63],[41,6,63]],rate:.12};
+ const p=[[20,43],[20,36],[33,31],[35,20],[21,19],[9,14],[12,6],[21,4],[21,0]];
+ m.blob(18,27,10,4.4,'l').blob(27,10,9,4.6,'l').blob(5,24,4,7,'l').blob(41,35,4,5,'l').rect(26,8,3,18,'l');
+ m.path(p,4,'y').blob(21,37,7,4.4,'y').blob(34,31,6.4,5,'y').blob(36,20,6,5,'y').blob(20,19,5,4,'y').blob(10,14,6,5,'y').blob(13,6,6,3.8,'y').blob(37,10,5,4,'y').path([[36,18],[37,11]],3,'y');
+ m.rect(26,16,3,8,'l').rect(25,18,5,3,'b');m.blob(38,31,1.8,1.4,'l','y').blob(24.5,38,1.8,1.2,'l','y').blob(7,11,1.6,1.2,'l','y');
+ m.blob(33,33,3.4,2,',','y').blob(38,21,2.8,2.2,',','y').blob(18,20,2.4,1.4,',','y').blob(10,16.6,3.2,1.8,',','y').blob(37,9.6,2.8,1.8,',','y').blob(17,38,2.4,1.6,',','y');
+ for(const y of[0,1,2])for(const x of[20,21,22,23])m.set(x,y,'y');for(const x of[19,20,21,22]){m.set(x,42,'y');m.set(x,43,'y')}
+ m.scatter('I',.06,'y').scatter('O',.025,'y').scatter('I',.07,'#',(x,y)=>[[1,0],[-1,0],[0,1],[0,2],[0,-1]].every(([a,b])=>m.tile(x+a,y+b)==='#'));
+ m.clear([[20,43],[20.5,37],[33,31.5],[35.5,21],[30,19]]).clear([[25,19],[21,19.5],[10,15],[12.5,7],[21.5,4],[21.5,0]]).clear([[36,20],[37,11]]);
+ for(const x of[20,21])m.warp(x,43,'marais',x+1,1,0);for(const x of[21,22])m.warp(x,0,'archives',x-2,43,3);
+ m.npc({x:32,y:29,dir:0,char:'forgeron',name:'Enclume',trainer:1,sight:4,fixed:1,team:[[58,63],[56,63]],prize:1200,talk:['Je forge des cloches ! Mais… quel son, déjà ? Ding ? Dong ? Aide-moi à cogner !'],lose:'DONG ! C’était DONG !',after:['La montagne ronflait en fa. Depuis hier, elle hésite.']}).npc({x:22,y:18,dir:1,char:'forgeron',name:'Tisonne',trainer:1,sight:4,fixed:1,team:[[57,64],[56,64],[58,64]],prize:1250,talk:['Fais gaffe où tu marches, et fais gaffe à moi !'],lose:'Refroidie…',after:['Quelqu’un est descendu par la cheminée, avec des caisses. Pleines de papier. Dans un volcan !']})
+  .npc({x:9,y:12,dir:0,char:'ferreol',name:'Ferréol, gardien du Basson',trainer:1,sight:0,talk:'g9',fixed:1}).npc({x:21,y:3,dir:0,char:'sahel',name:'Sahel, en voyage',talk:'gate9',gate:9,fixed:1});
+ m.item(38,8,'grelotor',5).item(36,33,'elixir',4).item(16,37,'baume',6).item(15,5,'tisane',3);m.sign(24,40,'MONT BASSON','Volcan en répétition. Entrée libre, sortie rapide.')})();
+
+(function archives(){const m=new GMap('archives','Archives Englouties',40,46,'v',{pal:'archives',music:'archives',amb:'bubbles'}),r=m.rng;m.wild={r:[[59,30,67],[60,28,67],[61,24,67],[62,18,68]],rate:.05,floor:'a'};
+ for(const q of[[14,36,12,10],[18,29,4,8],[6,24,28,6],[5,15,9,9],[27,14,9,11],[23,17,5,3],[13,13,11,8],[17,8,4,6],[11,1,16,8]])m.rect(...q,'a');
+ for(const[x,y,w]of[[14,36,12],[6,24,28],[5,15,9],[27,14,9],[13,13,11],[11,1,16]])for(let i=x;i<x+w;i++)if(m.tile(i,y-1)==='v'&&(i-x)%4!==3)m.put(i,y,'M');
+ for(const[x,y]of[[14,44],[25,44],[6,29],[33,29],[5,23],[13,23],[27,24],[35,24],[13,20],[23,20],[11,8],[26,8],[16,6],[21,6]])m.put(x,y,'Q');m.scatter('E',.05,'a');m.blob(9,20,2.6,1.8,',','a').blob(32,20,2.8,2,',','a').blob(28,27,2.6,1.2,',','a');
+ m.clear([[19,45],[19.5,38],[19.5,27],[31,26.5],[31,18],[23,18],[18.5,17],[18.5,4]]).clear([[19,27],[9,26],[9,18]]);for(const x of[18,19,20,21]){m.set(x,44,'a');m.set(x,45,'a')}for(const x of[19,20])m.warp(x,45,'volcan',x+2,1,0);
+ m.npc({x:17,y:26,dir:0,char:'archiviste',name:'Archiviste Index',trainer:1,sight:4,fixed:1,team:[[61,66],[59,66]],prize:1350,talk:['Chut. Une chanson rangée est une chanson sauvée. Tu fais trop de bruit pour être classé.'],lose:'… Rayon « défaites », donc.',after:['Dame Sourdine range tout elle-même. Elle dit qu’ainsi, rien ne se perd plus jamais.']}).npc({x:30,y:21,dir:0,char:'archiviste',name:'Archiviste Marge',trainer:1,sight:4,fixed:1,team:[[60,67],[62,67],[59,67]],prize:1400,talk:['Les étagères se vident la nuit. On croit que c’est l’humidité. Ne le répète pas !'],lose:'Ça, je ne l’écrirai pas.',after:['Il y a des trous dans les pages. Des petits trous ronds. Comme… des bouchées.']})
+  .npc({x:9,y:19,dir:0,char:'biblio',name:'Ondine, en mission',talk:'ondine4',fixed:1}).npc({x:19,y:4,dir:0,char:'sourdine',name:'Dame Sourdine',talk:'sourdine',fixed:1});
+ m.item(6,21,'grelotor',5).item(34,22,'elixir',5).item(22,15,'tisane',3).item(24,5,'elixir',3)})();
 
 /* replace personnages et objets mal posés sur la case accessible la plus proche */
 for(const m of Object.values(MAPS)){if(m.indoor)continue;
