@@ -178,10 +178,10 @@ const DRAW=[
     for(let i=-2;i<=2;i++){s.dot(32+i*2.2,30.5,.5,1.7,D)}s.dot(32,30.5,5.2,.5,D);s.poly([[32,14],[30,17.5],[32,21],[34,17.5]],C)}
   else s.poly([[32,14],[26,26],[32,40],[38,26]],W);s.dy=0},
 ];
-const CREA={};
+const CREA={},FIT={25:.86,31:.76,33:.92,36:.8,38:.74,39:.76};/* grandes créatures réduites pour tenir dans le cadre */
 /* renvoie un canvas {c} ; k : taille (1 = 64 px), f : image 0..3, 4 = yeux fermés */
 function creature(id,k=1,back=false,f=0){const key=id+'|'+k+'|'+back+'|'+f;if(CREA[key])return CREA[key];
-  const s=new Sculpt(76,72,k);s.cx=32;const ox=6,oy=7;
+  const f_=FIT[id]||1,s=new Sculpt(76/f_,72/f_,k*f_);s.cx=32;const ox=(76/f_-64)/2,oy=72/f_-65;
   /* décale l'origine sans changer l'axe de symétrie des dessins */
   const go=s._go.bind(s),g2=s._go2.bind(s);
   s._go=(x0,y0,x1,y1,c,o,fn)=>{if(o.m)return go(x0,y0,x1,y1,c,o,fn);s.dx+=ox;s.dy+=oy;go(x0,y0,x1,y1,c,o,fn);s.dx-=ox;s.dy-=oy};

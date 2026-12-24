@@ -1,7 +1,8 @@
 /* ===================== RÈGLES ===================== */
-const TYPES={Flore:'#4fae4a',Braise:'#ee6c34',Onde:'#3b8fe0',Éclair:'#e8ac1e',Roc:'#9a7f68',Vent:'#4fb8c8',Ombre:'#6a55a8',Neutre:'#8e889c'};
+const TYPES={Flore:'#4fae4a',Braise:'#ee6c34',Onde:'#3b8fe0',Éclair:'#e8ac1e',Roc:'#9a7f68',Vent:'#4fb8c8',Ombre:'#6a55a8',Givre:'#58a8dc',Acier:'#7484a0',Neutre:'#8e889c'};
 const EFF={Flore:{Onde:2,Roc:2,Flore:.5,Braise:.5,Vent:.5},Braise:{Flore:2,Onde:.5,Braise:.5,Roc:.5},Onde:{Braise:2,Roc:2,Flore:.5,Onde:.5},Éclair:{Onde:2,Vent:2,Flore:.5,Éclair:.5,Roc:.5},
- Roc:{Braise:2,Vent:2,Éclair:2,Roc:.5,Flore:.5},Vent:{Flore:2,Roc:.5,Éclair:.5},Ombre:{Ombre:2,Neutre:.5},Neutre:{Roc:.5,Ombre:.5}};
+ Roc:{Braise:2,Vent:2,Éclair:2,Roc:.5,Flore:.5},Vent:{Flore:2,Roc:.5,Éclair:.5},Ombre:{Ombre:2,Neutre:.5},Neutre:{Roc:.5,Ombre:.5},Givre:{Flore:2,Vent:2,Roc:2,Braise:.5,Onde:.5,Givre:.5,Acier:.5},Acier:{Givre:2,Roc:2,Braise:.5,Onde:.5,Éclair:.5,Acier:.5}};
+Object.assign(EFF.Braise,{Givre:2,Acier:2});Object.assign(EFF.Roc,{Givre:2,Acier:.5});EFF.Neutre.Acier=EFF.Flore.Acier=EFF.Vent.Acier=.5;
 /* p puissance · acc précision · fx effet : brule/para/dodo (chance), drain, soin, stat ±, prio */
 const MOVES={
  'Charge':{t:'Neutre',p:40,acc:100},'Coup de tête':{t:'Neutre',p:60,acc:95},'Morsure':{t:'Neutre',p:55,acc:100},'Griffade':{t:'Neutre',p:45,acc:100},'Picorage':{t:'Neutre',p:35,acc:100,fx:{prio:1}},
@@ -12,6 +13,9 @@ const MOVES={
  'Décharge':{t:'Éclair',p:50,acc:100,fx:{para:.15}},'Foudroiement':{t:'Éclair',p:80,acc:90,fx:{para:.2}},
  'Jet de galets':{t:'Roc',p:45,acc:95},'Éboulement':{t:'Roc',p:75,acc:90},'Rafale':{t:'Vent',p:50,acc:100},'Bourrasque':{t:'Vent',p:75,acc:95},
  'Murmure':{t:'Ombre',p:45,acc:100},'Chut !':{t:'Ombre',p:70,acc:95,fx:{foe:['atk',-1],ch:.3}},'Grand Silence':{t:'Ombre',p:85,acc:95},
+ 'Flocon tranchant':{t:'Givre',p:50,acc:100},'Souffle glacé':{t:'Givre',p:65,acc:95,fx:{para:.2}},'Blizzard sonore':{t:'Givre',p:90,acc:90},
+ 'Coup de clé':{t:'Acier',p:50,acc:100},'Marteau-pilon':{t:'Acier',p:85,acc:90},'Blindage':{t:'Acier',p:0,acc:100,fx:{me:['def',1]}},'Tempo d’acier':{t:'Acier',p:70,acc:100},
+ 'Riff électrique':{t:'Éclair',p:70,acc:95,fx:{para:.15}},'Fausse note':{t:'Neutre',p:75,acc:95,fx:{foe:['def',-1],ch:.3}},'Pluie d’arpèges':{t:'Flore',p:75,acc:95},'Cuivres ardents':{t:'Braise',p:75,acc:95,fx:{brule:.15}},'Chant des fonds':{t:'Onde',p:75,acc:95},'Face B':{t:'Ombre',p:75,acc:95},'Grand Final':{t:'Braise',p:110,acc:85},
 };
 const SP=[
  ['Feuillou','Flore',45,49,49,45,64,.45,'Son bourgeon capte le soleil. Il pousse mieux quand on lui parle.',[[1,'Charge'],[1,'Fouet-liane'],[6,'Spore-feuille'],[10,'Vampigraine'],[14,'Berceuse']],8,14],
@@ -38,6 +42,22 @@ const SP=[
  ['Échauve','Ombre',46,58,44,72,66,.45,'Se guide à la voix. Il connaît chaque recoin de la grotte par cœur.',[[1,'Murmure'],[1,'Morsure'],[9,'Rafale'],[14,'Cri strident'],[18,'Chut !']]],
  ['Chuchombre','Ombre',48,60,48,60,72,.35,'Répète tout bas les secrets qu’on croit garder pour soi.',[[1,'Murmure'],[1,'Charge'],[8,'Berceuse'],[13,'Chut !'],[20,'Grand Silence']]],
  ['Mutisse','Ombre',88,84,80,78,240,.05,'Il a avalé tous les sons du monde, faute d’en avoir un à lui.',[[1,'Murmure'],[1,'Chut !'],[1,'Morsure'],[24,'Grand Silence']]],
+ ['Flocolin','Givre',52,56,48,72,78,.45,'Ses oreilles captent le bruit que fait un flocon en se posant.',[[1,'Charge'],[1,'Flocon tranchant'],[24,'Berceuse'],[28,'Souffle glacé']],25,33],
+ ['Avalièvre','Givre',80,86,68,98,170,.15,'Il court devant les avalanches et leur donne le départ.',[[1,'Coup de tête'],[1,'Flocon tranchant'],[28,'Souffle glacé'],[33,'Échauffement'],[38,'Blizzard sonore']]],
+ ['Boulonin','Acier',50,54,68,44,78,.45,'Fait clic quand il est content, clac quand il boude.',[[1,'Charge'],[1,'Coup de clé'],[26,'Blindage'],[30,'Décharge']],27,35],
+ ['Rouagon','Acier',86,96,104,56,180,.12,'Mille engrenages, aucun qui grince : il se bichonne chaque soir.',[[1,'Coup de clé'],[1,'Morsure'],[26,'Blindage'],[35,'Tempo d’acier'],[40,'Marteau-pilon']]],
+ ['Mouettrombe','Vent',62,64,56,80,95,.4,'Réveille le port à six heures. Même le dimanche.',[[1,'Picorage'],[1,'Rafale'],[27,'Cri strident'],[31,'Bourrasque']]],
+ ['Pianours','Neutre',90,82,76,46,120,.3,'Se gratter le ventre lui prend des heures : il en tire des valses.',[[1,'Griffade'],[1,'Morsure'],[27,'Berceuse'],[31,'Fausse note'],[38,'Gros dodo']]],
+ ['Tambourax','Roc',84,80,92,32,115,.32,'Marche au pas depuis trois cents ans. Il n’est jamais arrivé.',[[1,'Jet de galets'],[1,'Coup de tête'],[28,'Échauffement'],[33,'Éboulement']]],
+ ['Harpégie','Flore',68,74,64,84,120,.3,'Le vent joue dans ses bois. Elle choisit les courants d’air avec soin.',[[1,'Fouet-liane'],[1,'Coup de tête'],[28,'Berceuse'],[32,'Pluie d’arpèges'],[38,'Vampigraine']]],
+ ['Vinylune','Ombre',70,76,66,72,120,.3,'Ses yeux tournent à trente-trois tours. Ne le fixe pas trop longtemps.',[[1,'Murmure'],[1,'Rafale'],[28,'Berceuse'],[32,'Face B'],[39,'Grand Silence']]],
+ ['Néonguille','Éclair',62,78,56,88,115,.32,'Éclaire les canaux de Port-Refrain les soirs de panne.',[[1,'Décharge'],[1,'Bulle'],[29,'Cri strident'],[33,'Riff électrique'],[40,'Foudroiement']]],
+ ['Cuivrasier','Braise',72,84,66,68,120,.3,'Astique son tuba à la flamme. Il joue faux, mais très chaud.',[[1,'Flammèche'],[1,'Coup de tête'],[29,'Échauffement'],[33,'Cuivres ardents'],[41,'Solo brûlant']]],
+ ['Méduson','Onde',80,68,72,54,110,.35,'Ses grelots tintent au gré des marées. Les marins dorment mieux.',[[1,'Jet d’eau'],[1,'Bulle'],[28,'Berceuse'],[32,'Chant des fonds'],[38,'Gros dodo']]],
+ ['Stalagmitaine','Givre',96,88,98,30,150,.2,'Capitaine des glaces éternelles. Son rire décroche les stalactites.',[[1,'Flocon tranchant'],[1,'Éboulement'],[31,'Blindage'],[36,'Souffle glacé'],[42,'Blizzard sonore']]],
+ ['Métronaute','Acier',64,72,78,62,115,.3,'Tic. Tac. Tic. Tac. Il n’a jamais eu une seconde de retard.',[[1,'Coup de clé'],[1,'Cri strident'],[30,'Tempo d’acier'],[36,'Échauffement']]],
+ ['Diapazor','Acier',94,98,92,82,220,.06,'Quand il vibre, tout s’accorde sur lui. De gré ou de force.',[[1,'Tempo d’acier'],[1,'Cri strident'],[38,'Fausse note'],[42,'Marteau-pilon']]],
+ ['Cacophénix','Braise',104,102,86,100,260,.04,'Né du tout premier vacarme. Chacune de ses plumes joue une note différente.',[[1,'Cuivres ardents'],[1,'Bourrasque'],[1,'Riff électrique'],[44,'Grand Final']]],
 ].map((a,id)=>({id,name:a[0],t:a[1],hp:a[2],atk:a[3],def:a[4],spd:a[5],xp:a[6],catch:a[7],desc:a[8],learn:a[9],evo:a[10],evoL:a[11]}));
 const ITEMS={
  capsule:{n:'Grelot',ic:'grelot',d:'Son tintement invite un Brouha sauvage à devenir ton ami.',price:60,cap:1},
@@ -46,7 +66,7 @@ const ITEMS={
  elixir:{n:'Sirop de miel',ic:'elixir',d:'Rend 70 PV et soigne brûlure, paralysie et sommeil.',price:120,heal:70,cure:1},
  tisane:{n:'Tisane tonique',ic:'tisane',d:'Remet sur pied un Brouha K.O. avec la moitié de ses PV.',price:180,revive:.5},
 };
-const MAXLV=50,needXp=l=>l*12;
+const MAXLV=70,needXp=l=>Math.round(l*12+Math.max(0,l-25)*l*1.1);
 function calc(c){const s=SP[c.id],L=c.lvl,f=b=>Math.floor(2*b*L/100)+5;c.maxhp=Math.floor(2*s.hp*L/100)+L+10;c.atk=f(s.atk);c.def=f(s.def);c.spd=f(s.spd)}
 function movesAt(id,lvl){return[...new Set(SP[id].learn.filter(x=>x[0]<=lvl).map(x=>x[1]))].slice(-4)}
 function mkCreature(id,lvl){const c={id,lvl,xp:0,moves:movesAt(id,lvl)};calc(c);c.hp=c.maxhp;return c}
@@ -55,7 +75,7 @@ const typeMul=(mt,dt)=>(EFF[mt]&&EFF[mt][dt])||1;
 
 /* ===================== CARTES ===================== */
 const MAPS={};
-const SOLIDG=new Set(['~','#']),SOLIDO=new Set([...'TPYXBROLSUKHFNGV']);
+const SOLIDG=new Set(['~','#']),SOLIDO=new Set([...'TPYXBROLSUKHFNGVZ']);
 class GMap{
  constructor(id,name,w,h_,base,o={}){Object.assign(this,{id,name,w,h:h_,warps:{},npcs:[],items:[],signs:{},houses:[],chunks:{},deco:[],indoor:false,music:'village',pal:'village',wild:null},o);this.g=Array.from({length:h_},()=>Array(w).fill(base));this.o=Array.from({length:h_},()=>Array(w).fill(''));this.rng=mulberry(seedOf(id)+(o.seed||0));MAPS[id]=this}
  in(x,y){return x>=0&&y>=0&&x<this.w&&y<this.h}
@@ -183,6 +203,64 @@ room('voisin','Maison de Léo et Maëlle',['#############','#############','#k.o
  m.npc({x:10,y:22,dir:2,char:'mineur',name:'Berthe',trainer:1,sight:4,team:[[21,20],[7,20],[16,21]],prize:260,talk:['… (elle articule en silence, puis lance un grelot)'],lose:'… !',after:['Oh ! Ma voix est revenue ! Merci !']})
   .npc({x:17,y:6,dir:0,crea:23,name:'Mutisse',talk:'boss',fixed:1,boss:1});
  m.item(28,27,'elixir',2).item(4,22,'tisane').item(29,20,'grelotor').item(24,30,'baume',4)})();
+
+/* ===================== CHAPITRE 2 : LES TERRES DU TEMPO ===================== */
+room('center2','Refuge du Port',['#############','#############','#kp..m_..pkk#','#...........#','#..ccccccc..#','#...........#','#h.........h#','#...........#','#p.........p#','######D######'],{floor:'carreau',fcol:'#b4d4f0',wallc:'#dceaf8',rugs:[[4,6,5,2,'#3f78c8']],deco:[['fen',3],['notes',8],['fen',10]]})
+ .npc({x:6,y:3,dir:0,char:'nurse2',name:'Soigneur Marin',talk:'nurse',fixed:1});
+room('shop2','Comptoir des Marées',['#############','#############','#eee.bkb.eee#','#...........#','#...ccccc...#','#...........#','#ee.......bb#','#...........#','#p.........p#','######D######'],{wallc:'#d4ecec',rugs:[[4,6,5,2,'#2f9a94']],deco:[['fen',4],['carte',8]]})
+ .npc({x:6,y:3,dir:0,char:'vendeuse',name:'Perle, marchande',talk:'shop',fixed:1});
+room('opera','Opéra du Grand Large',['###############','###############','#p.o_..k..o_.p#','#.............#','#....ccccc....#','#.............#','#hhhh.....hhhh#','#hhhh.....hhhh#','#hhhh.....hhhh#','#.............#','#######D#######'],{wallc:'#e8b8b8',music:'port',rugs:[[6,3,3,7,'#a82848']],deco:[['notes',3],['fen',7],['notes',11]]})
+ .npc({x:7,y:3,dir:0,char:'diva',name:'La Castafolle',talk:'diva',fixed:1});
+const TW=(id,n,rows,o)=>room(id,n,rows,{wallc:'#6a4a7a',floor:'carreau',fcol:'#a890c0',music:'tour',tour:1,...o});
+TW('tour1','Tour du Métronome, 1er étage',['###############','###############','#g.k..m_..k..g#','#.............#','#..kk.....kk..#','#.............#','#.............#','#..kk.....kk..#','#.............#','#p...........p#','#######D#######'],{rugs:[[6,3,3,7,'#7a2f6a']],deco:[['horloge',3],['fen',7],['horloge',11]]})
+ .npc({x:6,y:8,dir:2,char:'sbire',name:'Unisson Do',trainer:1,sight:3,team:[[37,38],[26,38]],prize:480,talk:['Un. Deux. Un. Deux. Tu marches à contretemps.'],lose:'… Trois ?',after:['Un. Deux… Trois ? Tiens, c’est joli, trois.'],fixed:1})
+ .npc({x:9,y:5,dir:1,char:'sbire',name:'Unisson Mi',trainer:1,sight:3,team:[[37,39],[32,39],[37,39]],prize:520,talk:['Le Maestro a horreur des solistes.'],lose:'Fausse note…',after:['Avant, je jouais du triangle. J’adorais le triangle.'],fixed:1});
+TW('tour2','Tour du Métronome, 2e étage',['###############','###############','#k.g..o_..g..k#','#.............#','#.kkk.....kkk.#','#.............#','#.............#','#.kkk.....kkk.#','#.............#','#p...........p#','#######D#######'],{rugs:[[6,3,3,7,'#8a2f4a']],deco:[['horloge',2],['horloge',7],['horloge',12]]})
+ .npc({x:7,y:5,dir:0,char:'bemol',name:'Bémol, bras droit',trainer:1,sight:0,talk:'bemol',fixed:1});
+TW('sommet','Sommet du Métronome',['###############','###############','#g.....o_....g#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#p...........p#','#######D#######'],{music:'tour',rugs:[[5,3,5,6,'#a82848']],deco:[['fen',3],['horloge',7],['fen',11]]})
+ .npc({x:7,y:4,dir:0,char:'maestro',name:'Maestro Métronome',trainer:1,sight:0,talk:'maestro',fixed:1});
+for(const[a,b]of[['tour1','tour2'],['tour2','sommet']]){MAPS[a].o[2][7]='';MAPS[a].o[2][6]='';MAPS[a].o[1][7]='D';MAPS[a].up=7;MAPS[a].warp(7,1,b,7,MAPS[b].h-2,3);MAPS[b].warp(MAPS[b].door,MAPS[b].h-1,a,7,2,0)}
+
+(function port(){const m=new GMap('port','Port-Refrain',50,40,'q',{pal:'port',music:'port',amb:'gulls'}),r=m.rng;m.wild={r:[[28,34,28],[35,24,28],[33,18,29],[29,12,29],[20,12,27]],rate:.12};
+ m.rect(0,28,50,12,'~').rect(0,26,50,2,'s');for(let x=0;x<50;x++)if(r()<.5)m.set(x,28,'s');
+ for(let y=0;y<26;y++)for(let x=0;x<50;x++){const d=Math.min(x,y,49-x);if(d<2)m.o[y][x]='T'}
+ m.blob(8,20,6,4,'.').blob(42,20,6,4,'.').blob(9,6,6.5,3.4,'.').blob(41,6,6.5,3.4,'.');m.blob(8,20.5,4,2.4,',','.').blob(42.5,20.5,4,2.4,',','.').blob(8,5.4,4,1.8,',','.');
+ m.rect(23,26,4,9,'b').rect(18,33,14,3,'b');
+ m.house('center2',8,13,5,2,{roof:'#4a86d8',win:[0,3.7],sign:'coeur',scol:'#5aa0f0',wall:'#f0f6fc',style:'bois'},'center2',6,8);
+ m.house('opera',20,11,9,4,{roof:'#b83a58',win:[0,1.4,6.4,7.8],sign:'note',scol:'#ffc23a',wall:'#fbe6c8',style:'pierre',rh:72},'opera',7,9);
+ m.house('shop2',37,13,5,2,{roof:'#2f9a94',win:[0,3.7],sign:'sac',scol:'#e08a3a',chim:.6},'shop2',6,8);
+ for(const[x,y,roof,wall,st,ch]of[[13,6,'#efa02e','#fff0d8','',3.4],[31,6,'#8a5cc0','#f4e4f0','bois',.6],[15,23,'#e0705a','#f8ecdc','pierre',0],[31,23,'#5a9a5a','#f4f0dc','',3.5]]){m.houses.push({id:'dp'+x+y,x,y,w:5,door:2,roof,wall,style:st||undefined,win:[0,3.7],chim:ch||undefined});for(let j=y-2;j<=y;j++)for(let i=x;i<x+5;i++){m.set(i,j,'q');m.o[j][i]='H'}}
+ for(let y=18;y<=20;y++)for(let x=24;x<=26;x++)m.o[y][x]='H';m.fount=[24,20];
+ for(const y of[0,1])for(const x of[23,24,25,26])m.o[y][x]='';for(const x of[24,25])m.set(x,0,'=');m.rect(23,0,4,8,'q');
+ for(const x of[48,49])for(const y of[15,16])m.set(x,y,'q');
+ for(const[x,y]of[[18,14],[30,14],[13,21],[37,21],[22,25],[27,25],[21,3],[28,3],[46,13]])m.put(x,y,'L');for(const[x,y]of[[19,17],[30,17],[19,21],[31,19]])m.put(x,y,'C');for(const[x,y]of[[4,26],[11,27],[17,27],[33,27],[40,26],[46,27]])m.put(x,y,'Y');for(const[x,y]of[[19,33],[20,33],[30,35]])m.put(x,y,'B');
+ m.scatter('f',.08,'.').scatter('B',.03,'.');
+ m.warp(24,0,'neige',19,44,3).warp(25,0,'neige',20,44,3).warp(49,15,'engrenages',1,19,2).warp(49,16,'engrenages',1,20,2);
+ m.sign(21,24,'PORT-REFRAIN','Ville des chansons, des marées et des chansons sur les marées.').sign(28,5,'↑ Cimes du Givre','Couvrez vos oreilles. Vraiment.').sign(45,17,'→ Vallée des Engrenages','Attention aux doigts.');
+ m.npc({x:25,y:32,dir:0,char:'marin',name:'Capitaine Ressac',talk:'ferry',fixed:1}).npc({x:23,y:16,dir:0,char:'zoe',name:'Zoé',talk:'zoe3',fixed:1}).npc({x:13,y:17,dir:0,char:'girl',name:'Colombe',talk:['Tous les musiciens jouent pareil, maintenant. Clic, clac, clic, clac.','Hier encore, mon père inventait une chanson par jour.']}).npc({x:36,y:17,dir:1,char:'old',name:'Vieux loup de mer',talk:['La mer, elle, n’a jamais tenu un tempo. C’est pour ça qu’on l’aime.']})
+  .npc({x:24,y:3,dir:0,char:'sbire',name:'Unisson Ré',trainer:1,sight:4,fixed:1,team:[[26,28],[37,29]],prize:300,talk:['Halte ! Circulation au pas. Une, deux. Une, deux.'],lose:'Désynchronisé…',after:['Je… je peux danser ?']})
+  .npc({x:46,y:15,dir:1,char:'sbire',name:'Unisson Fa',trainer:1,sight:4,fixed:1,team:[[37,29],[33,30]],prize:320,talk:['Ta démarche est irrégulière. C’est interdit.'],lose:'Erreur de rythme.',after:['Mes pieds font ce qu’ils veulent ! C’est merveilleux !']});
+ m.item(4,18,'elixir',2).item(45,22,'grelotor',2).item(29,34,'tisane').item(5,4,'capsule',5)})();
+MAPS.lac.npc({x:14,y:18,dir:1,char:'marin',name:'Capitaine Ressac',talk:'ferry',fixed:1,c2:1});MAPS.village.npc({x:24,y:20,dir:1,char:'zoe',name:'Zoé',talk:'zoeC2',fixed:1,c2:1});
+
+(function neige(){const m=new GMap('neige','Cimes du Givre',40,46,'#',{pal:'neige',music:'neige',amb:'snow'}),r=m.rng;m.wild={r:[[24,34,31],[36,10,33],[32,18,31],[30,20,32],[29,14,32]],rate:.12};
+ const p=[[19,45],[19,38],[10,34],[9,26],[18,22],[29,24],[33,17],[27,10],[18,8]];m.path(p,4,'n').blob(10,34,6,4,'n').blob(9,25,5.4,4,'n').blob(30,24,6,5,'n').blob(30,37,6.4,4.4,'n').path([[20,39],[30,37]],3,'n').blob(32,15,4.4,4,'n').blob(18,8,8,4.6,'n').blob(18,22,5,3.4,'n').path([[9,24],[8,15]],3,'n').blob(8,14,4,3.4,'n');
+ m.blob(30,37.6,3.8,2.4,',','n').blob(9,35.4,3,1.8,',','n').blob(8,24,2.6,2.2,',','n').blob(31.4,26,2.8,2,',','n').blob(33,14,2.2,2,',','n').blob(18,22.4,3.4,2,'i','n').blob(20,9.4,4.4,2,'i','n').blob(8,14,2,1.5,'~','n');
+ for(const x of[18,19,20,21]){m.set(x,45,'n');m.set(x,44,'n')}for(const x of[19,20])m.warp(x,45,'port',x+5,1,0);
+ m.scatter('N',.35,'#',(x,y)=>[[1,0],[-1,0],[0,1],[0,2],[0,-1]].every(([a,b])=>m.tile(x+a,y+b)==='#')).scatter('N',.05,'n').scatter('O',.035,'n').scatter('K',.012,'n').clear([[19,45],[19.5,39],[11,35],[10,27],[18,23],[29.5,25],[33.5,18],[27.5,11],[18,9]]);
+ m.npc({x:12,y:32,dir:0,char:'skieur',name:'Blaise',trainer:1,sight:4,team:[[24,32],[30,32]],prize:360,talk:['Quelle poudreuse ! Et quel silence… enfin, presque.'],lose:'Avalanche !',after:['Les Flocolins évoluent quand ils ont assez couru.']}).npc({x:28,y:26,dir:1,char:'skieur',name:'Neva',trainer:1,sight:4,team:[[32,33],[24,33],[29,34]],prize:390,talk:['On glisse, on tourne, on s’affronte !'],lose:'Gamelle.',after:['Isolde chante au sommet. Seule, depuis des années.']})
+  .npc({x:18,y:7,dir:0,char:'isolde',name:'Isolde, gardienne des Cimes',trainer:1,sight:0,talk:'g4',fixed:1});
+ m.item(8,17,'grelotor',2).item(33,37,'elixir',3).item(36,24,'tisane',2).item(5,34,'baume',4);m.sign(22,43,'CIMES DU GIVRE','La gardienne Isolde n’accepte que les voix sincères.')})();
+
+(function engrenages(){const m=new GMap('engrenages','Vallée des Engrenages',50,38,'#',{pal:'engrenages',music:'engrenages',amb:'sparks'}),r=m.rng;m.wild={r:[[26,30,35],[34,20,35],[37,22,36],[33,18,35],[31,12,35]],rate:.12};
+ const p=[[0,19],[8,19],[13,10],[23,8],[28,17],[23,27],[33,31],[41,24],[41,10]];m.path(p,4,'e').blob(13,11,6,4,'e').blob(27,17,6,5,'e').blob(24,28,6,4,'e').blob(41,24,5,5,'e').blob(41,9,5.4,4.4,'e').blob(9,28,6,4.4,'e').path([[8,20],[9,28]],3,'e');
+ m.blob(8,29,3.8,2.4,'.','e').blob(8,29,3,1.8,',','.').blob(13,8.6,3.2,1.6,'.','e').blob(13,8.6,2.6,1.2,',','.').blob(29.6,19,3,2.2,'.','e').blob(29.6,19,2.4,1.8,',','.').blob(25,30,3.2,1.6,'.','e').blob(25,30,2.6,1.2,',','.').blob(43,26,2.2,2.4,',','e').blob(23,13,2,1.4,'~','e');
+ for(const y of[18,19,20,21]){m.set(0,y,'e');m.set(1,y,'e')}for(const y of[19,20])m.warp(0,y,'port',48,y-4,1);
+ m.scatter('G',.12,'#',(x,y)=>[[1,0],[-1,0],[0,1],[0,2],[0,-1]].every(([a,b])=>m.tile(x+a,y+b)==='#')).scatter('G',.03,'e').scatter('O',.02,'e').scatter('L',.012,'e').clear([[0,19],[8.5,19.5],[13.5,11],[23,9],[28.5,17],[23.5,27],[33,31.5],[41.5,24],[41.5,9]]);
+ m.house('tour1',38,7,7,3,{roof:'#6a3f8a',win:[0,1.2,4.8,6],sign:'note',scol:'#d8486a',wall:'#a89cc0',style:'pierre',rh:120},'tour1',7,9);
+ m.npc({x:15,y:13,dir:0,char:'ouvrier',name:'Rivet',trainer:1,sight:4,team:[[26,35],[34,36]],prize:420,talk:['Pause café terminée ! En garde !'],lose:'Un boulon a sauté.',after:['Avant, chaque machine avait sa chanson. Maintenant, tout fait tic-tac.']}).npc({x:25,y:25,dir:0,char:'ouvrier',name:'Clavette',trainer:1,sight:4,team:[[33,36],[37,36],[26,37]],prize:450,talk:['Attention, je suis remontée à bloc !'],lose:'Détraquée…',after:['Victor saura t’ouvrir la tour. S’il t’en juge digne.']})
+  .npc({x:41,y:22,dir:0,char:'victor',name:'Victor, gardien des Rouages',trainer:1,sight:0,talk:'g5',fixed:1}).npc({x:41,y:8,dir:0,char:'sbire',name:'Unisson Sol',talk:'gate5',gate:5,fixed:1});
+ m.item(6,30,'grelotor',3).item(45,24,'elixir',3).item(20,29,'tisane',2).item(30,14,'baume',5);m.sign(4,17,'VALLÉE DES ENGRENAGES','Gardien : Victor. Silence interdit, vacarme obligatoire. (rayé) TEMPO OBLIGATOIRE.')})();
 
 /* replace personnages et objets mal posés sur la case accessible la plus proche */
 for(const m of Object.values(MAPS)){if(m.indoor)continue;

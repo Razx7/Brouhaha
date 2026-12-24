@@ -17,13 +17,24 @@ const CHAR={
  rando:{skin:'#eab88c',hair:'#7a4a2a',hs:'court',top:'#d8743a',pants:'#6a7a4a',shoe:'#4a3a2a',hat:'casquette',hatc:'#7a9a4a',eye:'#4a3a2a'},
  nageur:{skin:'#c98a5c',hair:'#22202c',hs:'pointes',top:'#3fc0d8',pants:'#f2705a',shoe:'#c98a5c',eye:'#2a5a6a'},
  mineur:{skin:'#d8a074',hair:'#4a3a34',hs:'court',top:'#7a86a0',pants:'#4a4a5a',shoe:'#3a2a22',hat:'casque',hatc:'#f0c040',beard:1,eye:'#4a3a34'},
+ nurse2:{skin:'#c98a5c',hair:'#e8e4f0',hs:'court',top:'#fff6ee',pants:'#3f78c8',shoe:'#2a4a8a',apron:'#7ab0f0',eye:'#2f5a9a'},
+ vendeuse:{skin:'#f3cfae',hair:'#e87a4a',hs:'bob',top:'#2f9a94',pants:'#3a5a6a',shoe:'#3a3448',apron:'#ffe8b0',dress:1,eye:'#2f7a5a'},
+ diva:{skin:'#8f5a3a',hair:'#3a1f4a',hs:'chignon',top:'#d83a6a',pants:'#8a2a5a',shoe:'#ffc23a',dress:1,scarf:'#ffd34a',eye:'#8a3a6a'},
+ marin:{skin:'#e0a478',hair:'#dfe4ee',hs:'court',top:'#2f4a8a',pants:'#e8ecf4',shoe:'#3a3448',hat:'casquette',hatc:'#f4f6ff',beard:1,eye:'#3a6aa0'},
+ sbire:{skin:'#e8d4cc',hair:'#3a3448',hs:'bob',top:'#4a3a62',pants:'#2f2840',shoe:'#1f1a2c',coat:'#5a4a72',glasses:'#ff5a6a',eye:'#ff5a6a'},
+ bemol:{skin:'#d8a890',hair:'#7a8ad0',hs:'meches',top:'#241c38',pants:'#3a2f5a',shoe:'#1a1428',coat:'#3a4a9a',scarf:'#ff5a7a',eye:'#5a6ae0'},
+ maestro:{skin:'#f0d0b8',hair:'#f4f4fc',hs:'fou',top:'#fff8f0',pants:'#241c30',shoe:'#15101e',coat:'#2a2038',scarf:'#d8385a',beard:1,eye:'#a83050'},
+ isolde:{skin:'#fbe4dc',hair:'#a8d4f8',hs:'long',top:'#e8f4ff',pants:'#7ab0e0',shoe:'#5a8ac8',dress:1,scarf:'#7ac0f4',eye:'#4a8ad8'},
+ victor:{skin:'#a86a44',hair:'#4a3a34',hs:'court',top:'#c8783a',pants:'#4a5468',shoe:'#2a2630',apron:'#7a5238',hat:'casque',hatc:'#ffb03a',beard:1,eye:'#d87a1a'},
+ skieur:{skin:'#f0c0a0',hair:'#8a4a2a',hs:'court',top:'#e84a6a',pants:'#3a4a7a',shoe:'#ffd34a',hat:'bandeau',hatc:'#4ad0d8',scarf:'#fff4dc',eye:'#4a3a2a'},
+ ouvrier:{skin:'#d89a6c',hair:'#3a2a24',hs:'chauve',top:'#e8a83a',pants:'#4a5a78',shoe:'#3a2f2a',vest:'#5a6a88',beard:1,eye:'#4a3a2a'},
 };
-const PEO={};
+const PEO={};let REC=null;/* atelier 3D : quand il est actif, le dessin est enregistré pour être mis en volume */
 /* sprite 32×40, pieds à y=38 ; fr : 0 repos, 1/3 enjambées, 2 passage */
 function person(key,dir,fr=0,br=0){
-  const id=key+dir+fr+br;if(PEO[id])return PEO[id];
+  const id=key+dir+fr+br;if(PEO[id]&&!REC)return PEO[id];
   if(dir===2){const c=person(key,1,fr,br),[o,g]=mkCanvas(c.width,c.height);g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return PEO[id]=o}
-  const P=CHAR[key],s=new Sculpt(32,40),side=dir===1,back=dir===3,st=fr===1?1:fr===3?-1:0,by=(fr===2||fr===0&&br)?0:fr?1:0,u=fr===0&&br?.6:0;
+  const P=CHAR[key],s=REC?new REC(32,40,3):new Sculpt(32,40),side=dir===1,back=dir===3,st=fr===1?1:fr===3?-1:0,by=(fr===2||fr===0&&br)?0:fr?1:0,u=fr===0&&br?.6:0;
   s.cx=16;const H=P.hair,T=P.top,hy=13+by+u*.7;
   /* jambes */
   if(side){const a=st*3.4;s.cap(17,28,2.4,17-a,35,2,mul(P.pants,.8,.75,.85));s.el(16-a-.4,36.6,3,1.7,mul(P.shoe,.85,.8,.9));s.cap(15.5,28,2.5,15.5+a,35,2.1,P.pants);s.el(14.5+a,36.8,3.2,1.8,P.shoe)}
@@ -66,7 +77,7 @@ function person(key,dir,fr=0,br=0){
   if(P.hat==='casquette'){const C=P.hatc;if(back)s.el(16,hy-4,9.8,6.4,C);else if(side){s.poly([[6.5,hy-2],[8,hy-8],[14,hy-11],[21,hy-10],[25.4,hy-5],[25,hy-1]],C);s.cap(8,hy-2,1.4,1.6,hy-1,1.3,mul(C,.85,.8,.85))}else{s.poly([[6.4,hy-2],[8,hy-8],[13,hy-11],[19,hy-11],[24,hy-8],[25.6,hy-2]],C);s.el(16,hy-1.8,8.4,2.3,mul(C,.88,.82,.88))}}
   if(P.hat==='casque'){const C=P.hatc;/* casque audio */if(side){s.tube([[15,hy+1,1.4],[16,hy-10,1.5],[17,hy-10.2,1.5]],C);s.el(16,hy+1.4,3.4,3.9,C);s.el(16,hy+1.4,1.6,2,mix(C,'#fff',.5))}else{s.tube([[6,hy,1.3],[8,hy-8.4,1.5],[16,hy-11,1.6],[24,hy-8.4,1.5],[26,hy,1.3]],C);s.el(5.6,hy+1.6,2.4,3.8,C,{m:1})}}
   if(P.hat==='bandeau'){if(side)s.tube([[11,hy-9,1.2],[16,hy-9.6,1.4],[21,hy-8,1.2]],P.hatc);else s.tube([[7.5,hy-6,1.2],[16,hy-9.6,1.5],[24.5,hy-6,1.2]],P.hatc);if(!side&&!back)s.el(21,hy-8.4,2,2,'#fff')}
-  return PEO[id]=s.bake()}
+  if(REC)return s;return PEO[id]=s.bake()}
 
 /* portraits 64×64 : mood 0 normal, 1 bouche ouverte, 2 yeux fermés */
 const POR={};

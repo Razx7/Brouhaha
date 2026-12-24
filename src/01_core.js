@@ -33,7 +33,7 @@ function auInit(){
   AU.ctx=new C();const c=AU.ctx;AU.out=c.createGain();AU.out.gain.value=AU.muted?0:.6;
   const comp=c.createDynamicsCompressor();AU.out.connect(comp);comp.connect(c.destination);
   AU.mus=c.createGain();AU.mus.gain.value=.85;AU.mus.connect(AU.out);
-  const d=c.createDelay(.6),fb=c.createGain(),wet=c.createGain();d.delayTime.value=.27;fb.gain.value=.28;wet.gain.value=.2;AU.mus.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(AU.out);
+  
   if(AU.cur)playMusic(AU.cur,true)}
 function setMute(m){AU.muted=m;if(AU.out)AU.out.gain.value=m?0:.6}
 const now=()=>AU.ctx?AU.ctx.currentTime:0;
@@ -76,46 +76,9 @@ const SFX={
   perfect(){seq(['E6','B6','E7'],.035,'triangle',.12)},good(){seq(['E6','A6'],.035,'triangle',.08)},
   thunder(){noise(1.4,.22,140,now(),null,'lowpass')},
   charge(){tone(110,now(),.8,'sawtooth',.07,880)},
+  clang(){for(const[f,v]of[[820,.1],[1340,.07],[2210,.05]])tone(f,now(),.35,'square',v*.7,f*.97);noise(.09,.2,3800)},
   evo(){seq(['C5','G5','C6','D5','A5','D6','E5','B5','E6','F5','C6','F6','G6','C7'],.12,'triangle',.12)},
 };
 /* cri propre à chaque Brouha, tiré de son numéro */
 function cry(id,p=1){if(!AU.ctx)return;const r=mulberry(id*97+13),t=now(),n=2+Math.floor(r()*3),base=(id===23?70:180+r()*520)*p,ty=['square','sawtooth','triangle'][Math.floor(r()*3)];
   let at=t;for(let i=0;i<n;i++){const d=.07+r()*.13,f=base*(.7+r()*.9);tone(f,at,d,ty,.09,f*(.55+r()*1.1));if(r()<.35)noise(d,.05,f*3,at);at+=d*.8}}
-/* musique : mélodie + accords (basse, arpège) + batterie. Une mesure = 8 croches. */
-const TRACKS={
-  title:{bpm:100,mel:'G5:2 C6 B5 G5:2 E5:2 A5:2 C6 B5 G5:4 F5:2 A5 G5 E5:2 C5:2 D5:2 E5 F5 G5:4 G5:2 C6 B5 G5:2 E6:2 D6:2 C6 A5 G5:4 F5 G5 A5 C6 B5:2 G5:2 C6:6 -:2',ch:'C Am F G C Am F C',arp:.035,dr:'k.h.s.h.'},
-  village:{bpm:112,mel:'E5:2 G5:2 E5 D5 C5:2 C5:2 E5:2 D5 C5 A4:2 A4:2 C5:2 F5:2 E5 D5 D5:3 E5 D5:2 B4:2 E5:2 G5:2 C6:2 B5 G5 A5:3 G5 E5:2 C5:2 F5:2 A5:2 G5 F5 E5 D5 D5:2 G5:2 B4:2 C5:2',ch:'C Am F G C Am F G',arp:.03,dr:'k.h.s.h.'},
-  maison:{bpm:88,mel:'E5:3 D5 C5:2 G4:2 A4:3 B4 C5:4 F5:3 E5 D5:2 A4:2 B4:3 C5 D5:4 E5:3 G5 E5:2 C5:2 A5:3 G5 E5:4 F5:2 E5 D5 C5:2 B4:2 C5:6 -:2',ch:'C F Dm G C Am F C',arp:.04,dr:''},
-  bois:{bpm:94,mel:'A4:2 E5:3 D5 C5:2 B4:2 D5:3 C5 B4:2 A4:2 C5:3 B4 A4:2 G#4:4 B4:4 A4:2 E5:3 F5 E5:2 D5:2 G5:3 F5 D5:2 C5:2 E5 D5 C5 B4 A4 G4 A4:6 -:2',ch:'Am G F E Am G F Am',arp:.04,dr:'k..h..h.',lead:'triangle'},
-  lac:{bpm:104,mel:'D5 F#5 A5:3 F#5 A5:2 B5:2 A5 F#5 D5:4 E5 G5 B5:3 G5 B5:2 A5:6 -:2 D5 F#5 A5:3 F#5 D6:2 C#6:2 B5 A5 B5:4 G5:2 A5 G5 F#5:2 E5:2 D5:6 -:2',ch:'D Bm Em A D Bm G D',arp:.04,dr:'k.hhs.h.',lead:'triangle'},
-  crete:{bpm:126,mel:'E5 E5 G5 A5 B5:2 A5 G5 D5 D5 F#5 A5 G5:2 F#5:2 C5 C5 E5 G5 F#5:2 E5 D5 B4:2 D#5:2 F#5:4 E5 E5 G5 A5 B5:2 D6:2 A5 A5 B5 D6 A5:2 F#5:2 G5:2 E5 G5 F#5:2 D#5:2 E5:6 -:2',ch:'Em D C B Em D C Em',arp:.028,dr:'k.hkshkh'},
-  grotte:{bpm:72,mel:'D5:4 -:2 A4:2 Bb4:6 -:2 C5:4 -:2 G4:2 A4:6 -:2 D5:4 F5:2 E5:2 C#5:6 -:2 D5:2 Bb4:4 A4:2 D4:6 -:2',ch:'Dm Bb C A Dm A Bb Dm',arp:.03,dr:'',lead:'sine',lv:.09},
-  battle:{bpm:158,mel:'A4 A4 C5 E5 A5:2 G5 E5 F5 F5 A5 C6 A5:2 G5 F5 G5 G5 B5 D6 B5:2 A5 G5 E5 G#5 B5 E6 B5:2 G#5 E5 C6:2 B5 A5 E5:2 A5:2 A5:2 G5 F5 C5:2 F5:2 B5:2 A5 G5 D5:2 G5:2 G#5 B5 E6 D6 B5 G#5 E5:2',ch:'Am F G E Am F G E',arp:.03,dr:'k.hkskh.'},
-  duel:{bpm:166,mel:'E5 G5 B5 G5 E6:2 D6 B5 C6 B5 A5 G5 A5:2 E5:2 D5 F#5 A5 F#5 D6:2 C6 A5 B5 A5 F#5 D#5 B4:2 F#5:2 E5 G5 B5 E6 G6:2 F#6 E6 D6 C6 B5 A5 G5:2 A5:2 F#5:2 D5 F#5 A5:2 C6:2 B5 D#6 F#6 D#6 E6:4',ch:'Em C D B Em C D Em',arp:.034,dr:'kkhskkhs'},
-  boss:{bpm:140,mel:'D5:3 D5 F5:2 E5:2 C#5:3 A4 C#5:4 Bb4:3 D5 F5:2 G5:2 A5:3 G5 E5:4 D5 A5 D6 A5 F6:2 E6 D6 C#6:3 A5 E5:4 G5 Bb5 D6 Bb5 G5:2 F5 E5 D5:6 -:2',ch:'Dm A Bb A Dm A Gm Dm',arp:.034,dr:'k.kks.kh'},
-  victoire:{bpm:132,mel:'C5 C5 C5 E5 G5:2 E5 G5 C6:6 -:2 A5 A5 A5 C6 F5:2 A5:2 G5:6 -:2',ch:'C C F G',arp:.035,dr:'k.hks.h.'},
-};
-const CHORD={'':[0,4,7],m:[0,3,7]};
-function playMusic(name,force){
-  AU.cur=name;if(!AU.ctx)return;if(AU.playing===name&&!force)return;AU.playing=name;
-  const tk=TRACKS[name],tok=++AU.tok,e8=60/tk.bpm/2,ev=[];let t=0;
-  for(const s of tk.mel.trim().split(/\s+/)){const[n,d]=s.split(':'),du=d?+d:1;if(n!=='-')ev.push({t,d:du*.95,f:mf(midi(n)),k:0});t+=du}
-  const bars=Math.ceil(t/8),ch=tk.ch.split(' ');
-  for(let b=0;b<bars;b++){const m=/^([A-G][#b]?)(m?)$/.exec(ch[b%ch.length]),root=midi(m[1]+'3'),iv=CHORD[m[2]];
-    for(const[k,o]of[[0,-12],[3,-12],[4,-5],[6,-12]])ev.push({t:b*8+k,d:1.6,f:mf(root+o),k:1});
-    for(let k=0;k<8;k++)ev.push({t:b*8+k,d:.9,f:mf(root+12+iv[[0,1,2,1,0,2,1,2][k]]),k:2});
-    if(tk.dr)for(let k=0;k<8;k++){const c=tk.dr[k];if(c!=='.')ev.push({t:b*8+k,k:3,c})}}
-  ev.sort((a,b)=>a.t-b.t||a.k-b.k);
-  const len=bars*8*e8;let t0=now()+.1,i=0;
-  (function tick(){
-    if(tok!==AU.tok)return;const n=now();
-    for(;;){const e=ev[i],at=t0+e.t*e8;if(at>n+.4)break;
-      if(at>n-.05){
-        if(e.k===0){tone(e.f,at,e.d*e8,tk.lead||'square',tk.lv||(tk.lead?.085:.04),null,AU.mus);if(!tk.lead)tone(e.f*1.005,at,e.d*e8,'square',.016,null,AU.mus)}
-        else if(e.k===1)tone(e.f,at,e.d*e8,'triangle',.12,null,AU.mus);
-        else if(e.k===2)tone(e.f,at,e.d*e8,'triangle',tk.arp,null,AU.mus);
-        else if(e.c==='k')tone(130,at,.1,'sine',.16,42,AU.mus);
-        else noise(e.c==='s'?.11:.035,e.c==='s'?.07:.03,e.c==='s'?1900:7500,at,AU.mus)}
-      if(++i>=ev.length){i=0;t0+=len}}
-    setTimeout(tick,90)})()}
-function stopMusic(){AU.tok++;AU.playing=null;AU.cur=null}
