@@ -52,18 +52,19 @@ function refreshExplore(){if(G.scene!=='world'||G.mode==='battle'||G.mode==='sub
 function buildExplore(focus){const m=curMap();MV=mapView(m,112,96);
   const slots=Array.from({length:6},(_,i)=>{const c=G.team[i];return h('div',{class:'slot'+(c&&c.hp<=0?' ko':'')},c?[spriteEl(c.id,34),hpbar(c)]:h('i'))});
   const mb=(ic,l,k)=>h('button',{class:'btn tile',on:click(()=>openSub(k))},ico(ic,26),h('span',l));
-  const n=h('div',{class:'panel'},h('div',{class:'head'},h('b',m.name),h('span',{class:'hr'},[h('em',{id:'clk'},hhmm()),h('em',G.money+' ♪'),h('em',{class:'bd'},[0,1,2].map(i=>h('i',{class:G.flags['g'+(i+1)]?'on b'+i:''})))])),
+  const n=h('div',{class:'panel'},h('div',{class:'head'},h('b',m.name),h('span',{class:'hr'},[h('i',{id:'sv',class:SV.local||SV.cloud?'':'ko'}),h('em',{id:'clk'},hhmm()),h('em',G.money+' ♪'),h('em',{class:'bd'},[0,1,2].map(i=>h('i',{class:G.flags['g'+(i+1)]?'on b'+i:''})))])),
     h('div',{class:'mid'},MV.c,h('div',{class:'col'},h('div',{class:'goal'},h('b','Objectif'),currentGoal()),h('div',{class:'slots'},slots))),
     h('div',{class:'menu'},mb('carte','Carte','map'),mb('equipe','Équipe','team'),mb('sac','Sac','bag'),mb('quetes','Quêtes','quests'),mb('dex','Dex','dex'),mb('reglages','Réglages','settings')));
   setBottom(n,{focus:!!focus,sel:'.menu .btn',back:()=>{UI.focus=false;G.mode='explore';UI.paint()}});drawMini()}
 UI.focusMenu=()=>buildExplore(true);
 async function openSub(k){if(G.scene!=='world'||G.mode!=='explore'&&G.mode!=='menu')return;G.mode='sub';IN.stack=[];
-  if(k==='team')await teamMenu();else if(k==='bag')await bagMenu();else if(k==='dex')await dexScreen();else if(k==='map')await mapScreen();else if(k==='quests')await questScreen();else await settingsScreen();G.mode='explore';buildExplore(false)}
+  if(k==='team')await teamMenu();else if(k==='bag')await bagMenu();else if(k==='dex')await dexScreen();else if(k==='map')await mapScreen();else if(k==='quests')await questScreen();else if(await settingsScreen()==='title'){await fadeTo(1,250);showTitle();return fadeTo(0,250)}G.mode='explore';buildExplore(false)}
 const screen=(build,o={})=>new Promise(res=>{const b=o.back;setBottom(build(res),{...o,back:typeof b==='function'?b:()=>res(b===undefined?-1:b)})});
 function mapScreen(){return screen(r=>{MV=mapView(curMap(),316,146,true);const n=h('div',{class:'panel'},head('Carte',curMap().name),h('div',{class:'grow mid c'},MV.c),backBtn(()=>r()));setTimeout(drawMini);return n})}
 function questScreen(){return screen(r=>h('div',{class:'panel'},head('Quêtes',`${QUESTS().filter(q=>q[2]>=1).length} / ${QUESTS().length}`),h('div',{class:'grow scroll list'},QUESTS().map(([t,d,p])=>h('div',{class:'quest'+(p>=1?' done':'')},h('i',p>=1?'✓':'♪'),h('div',h('b',t),h('small',d),p<1&&p>0&&h('div',{class:'bar'},h('i',{style:`width:${p*100}%;background:#ff8f4a`})))))),backBtn(()=>r())),{sel:'.btn'})}
 async function settingsScreen(){for(;;){const r=await screen(r=>h('div',{class:'panel'},head('Réglages'),h('div',{class:'grid g3 grow'},btn('big green','save','Sauvegarder',()=>r('save')),btn('big blue',AU.muted?'muet':'son',AU.muted?'Son coupé':'Son activé',()=>r('snd')),btn('big gold',G.runLock?'course':'marche',G.runLock?'Course':'Marche',()=>r('run')),btn('big coral','rythme',G.rhythm?'Rythme : oui':'Rythme : non',()=>r('rh')),btn('big mint','vitesse',SPEED.v>1?'Combats ×1,6':'Combats ×1',()=>r('sp')),btn('big plum','aide','Aide',()=>r('help'))),backBtn(()=>r(-1))),{start:0});
-  if(r===-1)return;if(r==='save'){const ok=saveGame();SFX.save();G.canAuto=ok;await flash(ok?'Partie sauvegardée !':'Sauvegarde impossible…')}else if(r==='snd')setMute(!AU.muted);else if(r==='run')G.runLock=!G.runLock;else if(r==='rh')G.rhythm=!G.rhythm;else if(r==='sp')SPEED.v=SPEED.v>1?1:1.6;else await helpScreen()}}
+  if(r===-1)return;if(r==='save'){if(await saveScreen()==='title')return'title'}else if(r==='snd')setMute(!AU.muted);else if(r==='run')G.runLock=!G.runLock;else if(r==='rh')G.rhythm=!G.rhythm;else if(r==='sp')SPEED.v=SPEED.v>1?1:1.6;else await helpScreen()}}
+async function saveScreen(){SV.frozen=false;const ok=saveGame();if(ok)SFX.save();else SFX.bad();return screen(r=>h('div',{class:'panel c choice'},ico('save',40),h('b',{class:'big'},ok?`Partie ${SV.slot} sauvegardée !`:'Ce navigateur bloque l’enregistrement.'),h('p',{class:'lab c'},ok?`${SV.cloud?'Enregistrée ici et en ligne.':'Enregistrée sur cet appareil.'} Le jeu sauvegarde aussi tout seul.`:'Copie ton code pour ne rien perdre.'),h('div',{class:'grid g3 wide'},h('button',{class:'btn big green',on:click(()=>r(0))},'Reprendre'),h('button',{class:'btn big blue','data-late':1,on:click(()=>codeOut(payload()).then(()=>r(0)))},'Copier le code'),h('button',{class:'btn big gold',disabled:ok?null:'',on:click(()=>r('title'))},'Écran titre'))),{back:0})}
 async function flash(t){setBottom(h('div',{class:'panel c'},ico('save',48),h('b',{class:'big'},t)),{focus:false});await sleep(1000)}
 function helpScreen(){const L=(a,b)=>h('p',h('b',a),' ',b);return screen(r=>h('div',{class:'panel'},head('Aide'),h('div',{class:'grow scroll paper'},L('Croix · flèches · ZQSD','se déplacer'),L('A · Entrée · Espace','parler, ramasser, valider'),L('B · Échap · Maj','annuler ; maintenir pour courir'),L('X · START · M','ouvrir le menu'),L('Y · C','marche ou course automatique'),L('SELECT · P','couper le son'),L('F','plein écran'),L('En combat','appuie sur A quand l’anneau touche le cercle : tes coups font plus mal et ceux d’en face moins.'),L('Vacarme','la jauge ♪ monte à chaque échange. Pleine, elle libère une attaque surpuissante.')),backBtn(()=>r())))}
 
@@ -106,23 +107,74 @@ function battleMain(){const full=B.al.vol>=100,a=B.ally;return screen(r=>h('div'
 function pickMove(c){return screen(r=>h('div',{class:'panel'},head('Quelle attaque ?',chip(SP[B.foe.id].t),h('em',cname(B.foe))),h('div',{class:'grid g2 grow'},c.moves.map((m,i)=>mvCard(m,()=>r(i),SP[B.foe.id].t))),backBtn(()=>r(-1))))}
 function rhythmPanel(def){const b=h('button',{class:'btn big tap '+(def?'blue':'coral')},h('span',{class:'huge'},def?'PARE !':'FRAPPE !'),h('small','Touche quand l’anneau rejoint le cercle'));b.addEventListener('pointerdown',e=>{e.preventDefault();RH.hit()});setBottom(h('div',{class:'panel c'},b),{focus:false})}
 
-/* ===================== SAUVEGARDE ===================== */
-const SAVEKEY='brouhaha-save-v1';
-function saveGame(){try{localStorage.setItem(SAVEKEY,JSON.stringify({v:2,team:G.team,box:G.box,bag:G.bag,money:G.money,seen:[...G.seen],caught:[...G.caught],flags:G.flags,map:G.map,p:{x:G.p.x,y:G.p.y,dir:G.p.dir},runLock:G.runLock,rhythm:G.rhythm,clock:G.clock,speed:SPEED.v}));return true}catch(e){return false}}
-/* l'enregistrement automatique n'écrase jamais une partie que l'on n'a ni chargée ni déjà sauvée */
-function autosave(){if(G.canAuto&&G.team.length)saveGame()}
-const readSave=()=>{try{const d=JSON.parse(localStorage.getItem(SAVEKEY));return d&&Array.isArray(d.team)&&d.p?d:null}catch(e){return null}};
-function loadGame(){const d=readSave();if(!d)return false;const fix=c=>{const q={...c,id:clamp(c.id|0,0,SP.length-1)};q.moves=(c.moves||[]).filter(m=>MOVES[m]);if(!q.moves.length)q.moves=movesAt(q.id,q.lvl);calc(q);q.hp=clamp(c.hp??q.maxhp,0,q.maxhp);return q};
-  Object.assign(G,{team:d.team.map(fix),box:(d.box||[]).map(fix),bag:{capsule:0,baume:0,elixir:0,tisane:0,grelotor:0,...d.bag},money:d.money??200,seen:new Set(d.seen),caught:new Set(d.caught),flags:d.flags||{},runLock:!!d.runLock,rhythm:d.rhythm!==false,clock:d.clock??9});SPEED.v=d.speed||1;
+/* ===================== SAUVEGARDE =====================
+   3 emplacements. Chaque partie s'enregistre seule dans le sien, à trois endroits :
+   mémoire, navigateur (localStorage) et, sur la page hébergée, base personnelle du joueur.
+   La plus récente l'emporte toujours ; la version d'avant est gardée en copie de secours. */
+const SAVEKEY='brouhaha-save-v1',keyOf=n=>n===1?SAVEKEY:SAVEKEY+'-'+n,SID=Math.random().toString(36).slice(2);
+const SV={slot:0,mem:{},bak:{},local:true,cloud:null,busy:{},last:null,frozen:false,base:0};
+const valid=d=>!!(d&&typeof d==='object'&&Array.isArray(d.team)&&d.p&&Number.isFinite(d.p.x)&&Number.isFinite(d.p.y)&&(d.team.length||d.flags&&d.flags.momGift));
+const parse=t=>{try{const d=typeof t==='string'?JSON.parse(t):t;return valid(d)?d:null}catch(e){return null}};
+const lget=k=>{try{return localStorage.getItem(k)}catch(e){SV.local=false;return null}};
+const lset=(k,v)=>{try{localStorage.setItem(k,v);return localStorage.getItem(k)===v}catch(e){return false}};
+const newer=(a,b)=>!b?a:!a?b:(a.at||0)>(b.at||0)?a:b;
+const readSlot=n=>newer(SV.mem[n],parse(lget(keyOf(n))))||readBak(n);
+const readBak=n=>newer(SV.bak[n],parse(lget(keyOf(n)+'-bak')));
+const slots=()=>[1,2,3].map(n=>({n,d:readSlot(n)}));
+const latest=()=>slots().filter(s=>s.d).sort((a,b)=>(b.d.at||1)-(a.d.at||1))[0];
+const payload=()=>({v:2,at:Date.now(),sid:SID,play:Math.round(G.play||0),team:G.team,box:G.box,bag:G.bag,money:G.money,seen:[...G.seen],caught:[...G.caught],flags:G.flags,map:G.map,p:{x:G.p.x,y:G.p.y,dir:G.p.dir},runLock:G.runLock,rhythm:G.rhythm,clock:G.clock,speed:SPEED.v});
+function putBak(n,d){if(!d)return;SV.bak[n]=d;lset(keyOf(n)+'-bak',JSON.stringify(d))}
+function saveGame(){if(!SV.slot||G.scene==='title')return false;const t=JSON.stringify(payload()),d=parse(t);if(!d)return false;SV.mem[SV.slot]=SV.last=d;SV.local=lset(keyOf(SV.slot),t);if(!SV.local)SV.local=lset(keyOf(SV.slot),t);cloudPut(SV.slot);badge();return SV.local||!!SV.cloud}
+function autosave(){if(!SV.frozen&&(G.team.length||G.flags.momGift))saveGame()}
+function badge(){const e=$('#sv');if(e){e.className=SV.local||SV.cloud?'ok':'ko';e.style.animation='none';void e.offsetWidth;e.style.animation=''}}
+/* base personnelle : lecture d'abord, puis une écriture à la fois, au plus toutes les 12 s */
+const within=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('délai')),ms))]);
+async function cloudOpen(){const c=window.claude;if(!c||!c.use)return;SV.wait=true;try{const[db,u]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;const doc=n=>db.doc('data/users/'+id+'/slot'+n);
+    const C={};for(const n of[1,2,3]){const q=await within(doc(n).get(),10000);if(q.exists)C[n]=parse(q.data().j);else if(q.metadata&&q.metadata.fromCache)throw new Error('cache')}
+    const store=(n,d)=>{SV.mem[n]=d;lset(keyOf(n),JSON.stringify(d))};
+    for(const n of[1,2,3]){const d=C[n],here=readSlot(n);if(!d)continue;
+      if(SV.slot===n){/* partie déjà lancée ici : la version en ligne, si elle est plus avancée, est mise à l'abri */if((d.at||0)>SV.base&&d.sid!==SID){const f=[1,2,3].find(k=>k!==n&&!C[k]&&!readSlot(k));if(f)store(f,d);else putBak(n,d)}}
+      else if(!here||(d.at||0)>(here.at||0)){if(here)putBak(n,here);store(n,d)}}
+    SV.cloud=doc;for(const{n,d}of slots())if(d)cloudPut(n)}catch(e){SV.cloud=null}finally{SV.wait=false;if(G.scene==='title'&&SV.onTitle)showTitle()}}
+async function cloudPut(n){if(!SV.cloud)return;const b=SV.busy[n]||(SV.busy[n]={});if(b.on){b.again=true;return}b.on=true;try{do{b.again=false;const d=readSlot(n);if(d&&d.at!==b.at){await within(SV.cloud(n).set({j:JSON.stringify(d),at:d.at||0}),15000);b.at=d.at}if(b.again||n===SV.slot)await new Promise(r=>setTimeout(r,12000))}while(b.again)}catch(e){b.at=0}b.on=false}
+async function cloudDel(n){if(SV.cloud)try{await SV.cloud(n).delete()}catch(e){}}
+function eraseSlot(n){delete SV.mem[n];delete SV.bak[n];for(const k of[keyOf(n),keyOf(n)+'-bak'])try{localStorage.removeItem(k)}catch(e){}cloudDel(n)}
+/* même partie ouverte dans un autre onglet : celui-ci cesse d'écrire pour ne rien écraser */
+addEventListener('storage',e=>{if(SV.slot&&e.key===keyOf(SV.slot)&&e.newValue){const d=parse(e.newValue);if(d&&d.sid!==SID&&!SV.frozen){SV.frozen=true;badge()}}});
+/* code de partie, pour changer d'appareil ou garder une copie */
+const toCode=d=>'BRH1.'+btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+const fromCode=t=>{try{return parse(decodeURIComponent(escape(atob(t.trim().replace(/^BRH1\./,'').replace(/\s+/g,'')))))}catch(e){return null}};
+/* cases réellement accessibles d'une carte, pour ne jamais recharger dans un mur */
+function reach(m){if(m.reach)return m.reach;const s=new Set(),st=[m.indoor?[m.door,m.h-2]:Object.keys(m.warps)[0].split(',').map(Number)];while(st.length){const[x,y]=st.pop(),k=x+','+y;if(s.has(k)||m.solid(x,y))continue;s.add(k);st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}return m.reach=s}
+function safeSpot(map,x,y){const m=MAPS[map],ok=(x,y)=>reach(m).has(x+','+y)&&!m.warps[x+','+y]&&!npcsOf(m).some(n=>n.x===x&&n.y===y)&&!m.items.some(i=>i.x===x&&i.y===y&&!G.flags['i_'+i.id]);if(ok(x,y))return[x,y];let b=null,bd=1e9;for(const k of reach(m)){const[a,c]=k.split(',').map(Number),d=(a-x)**2+(c-y)**2;if(d<bd&&ok(a,c)){bd=d;b=[a,c]}}return b}
+function loadData(d){const num=(v,z)=>Number.isFinite(v)?v:z,fix=c=>{const q={...c,id:clamp(num(c.id,0)|0,0,SP.length-1),lvl:clamp(num(c.lvl,5)|0,1,MAXLV),xp:Math.max(0,num(c.xp,0))};q.moves=(c.moves||[]).filter(m=>MOVES[m]).slice(0,4);if(!q.moves.length)q.moves=movesAt(q.id,q.lvl);if(!STN[q.st])q.st=null;calc(q);q.hp=clamp(num(c.hp,q.maxhp),0,q.maxhp);return q};
+  const ids=a=>new Set((a||[]).filter(i=>SP[i]));
+  Object.assign(G,{team:d.team.slice(0,6).map(fix),box:[...(d.box||[]),...d.team.slice(6)].map(fix),bag:{capsule:0,baume:0,elixir:0,tisane:0,grelotor:0,...d.bag},money:num(d.money,200),seen:ids(d.seen),caught:ids(d.caught),flags:{...d.flags},runLock:!!d.runLock,rhythm:d.rhythm!==false,clock:clamp(num(d.clock,9),0,24),play:num(d.play,0)});SPEED.v=d.speed===1.6?1.6:1;
   if(G.flags.starter&&G.flags.first==null){const s=[...G.team,...G.box].find(c=>c.id<3);G.flags.first=s?s.id:1}
-  const m=MAPS[d.map]?d.map:'village';let{x,y,dir}=d.p;if(d.v!==2||MAPS[m].solid(x,y)||MAPS[m].warps[x+','+y]){if(MAPS[m].indoor){x=MAPS[m].door;y=MAPS[m].h-2}else if(m==='village'){x=21;y=21}else{const w=Object.values(MAPS).flatMap(q=>Object.values(q.warps)).find(w=>w.map===m);x=w.x;y=w.y}}
-  place(m,x,y,dir||0);G.canAuto=true;return true}
+  const m=MAPS[d.map]?d.map:'village';let{x,y,dir}=d.p;if(d.v!==2&&m==='village'){x=21;y=21}[x,y]=safeSpot(m,x|0,y|0);place(m,x,y,DIRV[dir]?dir:0);return true}
+function loadGame(n){const s=n?{n,d:readSlot(n)}:latest();if(!s||!s.d)return false;loadData(JSON.parse(JSON.stringify(s.d)));SV.slot=s.n;SV.base=s.d.at||0;SV.frozen=false;putBak(s.n,s.d);return true}
+const ptime=s=>s>=3600?`${s/3600|0} h ${String((s%3600)/60|0).padStart(2,'0')}`:`${Math.max(1,s/60|0)} min`;
+const when=t=>{if(!t)return'';const d=new Date(t),n=new Date(),hm=String(d.getHours()).padStart(2,'0')+'h'+String(d.getMinutes()).padStart(2,'0');return d.toDateString()===n.toDateString()?'aujourd’hui '+hm:`${d.getDate()}/${d.getMonth()+1} à ${hm}`};
+const slotInfo=d=>`${(MAPS[d.map]||MAPS.village).name} · ${['g1','g2','g3'].filter(k=>(d.flags||{})[k]).length}/3 carillons · ${(d.caught||[]).length} amis`;
+const slotRow=(n,d,fn)=>h('button',{class:'btn row slotrow',on:click(fn)},d&&d.team[0]?spriteEl(clamp(d.team[0].id|0,0,SP.length-1),40):h('span',{class:'q'},n),h('div',{class:'info'},h('b',d?`Partie ${n}`+(d.play?' · '+ptime(d.play):''):`Emplacement ${n} : vide`),d&&h('small',slotInfo(d)),d&&d.at&&h('small','Sauvée '+when(d.at))));
+const confirmBox=(t,sub,yes,no='Annuler')=>screen(r=>h('div',{class:'panel c choice'},h('b',{class:'big'},t),sub&&h('p',{class:'lab c'},sub),btn('big coral',null,yes,()=>r(1)),btn('big green',null,no,()=>r(0))),{back:0,start:1});
+async function slotsScreen(){for(;;){const n=await screen(r=>h('div',{class:'panel'},head('Mes parties',SV.cloud?'Sauvées en ligne':SV.local?'Sauvées ici':'Non enregistrées !'),h('div',{class:'grow scroll list'},slots().map(s=>slotRow(s.n,s.d,()=>r(s.n)))),h('div',{class:'rowb'},backBtn(()=>r(-1)),h('button',{class:'btn back',on:click(()=>r('code'))},'Entrer un code'))));
+  if(n===-1)return null;if(n==='code'){await codeIn();continue}const d=readSlot(n);if(!d){SFX.bad();continue}const bk=readBak(n),alt=bk&&(bk.at||0)!==(d.at||0);
+  const a=await screen(r=>h('div',{class:'panel'},head(`Partie ${n}`,slotInfo(d)),h('div',{class:'grid g2 grow'},btn('big green',null,'Jouer',()=>r('go')),h('button',{class:'btn big blue','data-late':1,on:click(()=>r('code'))},'Copier le code'),h('button',{class:'btn big gold',disabled:alt?null:'',on:click(()=>r('bak'))},h('span','Version d’avant',alt&&h('small',when(bk.at)||'ancienne'))),btn('big coral',null,'Effacer',()=>r('del'))),backBtn(()=>r(-1))));
+  if(a==='go')return n;if(a==='code')await codeOut(d);if(a==='del'&&await confirmBox(`Effacer la partie ${n} ?`,'Elle sera perdue pour de bon.','Oui, effacer'))eraseSlot(n);
+  if(a==='bak'&&await confirmBox('Revenir à la version d’avant ?',slotInfo(bk),'Oui, revenir')){SV.bak[n]=d;lset(keyOf(n)+'-bak',JSON.stringify(d));SV.mem[n]={...bk,at:Date.now()};lset(keyOf(n),JSON.stringify(SV.mem[n]));cloudPut(n)}}}
+async function codeOut(d){const c=toCode(d);let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}const ta=h('textarea',{class:'code',readonly:''});ta.value=c;await screen(r=>h('div',{class:'panel'},head(ok?'Code copié !':'Ton code de partie'),h('p',{class:'lab'},'Garde-le dans une note : il recrée ta partie sur n’importe quel appareil.'),ta,backBtn(()=>r())))}
+async function codeIn(){const ta=h('textarea',{class:'code',placeholder:'BRH1.…',autocapitalize:'off',spellcheck:'false'});const t=await screen(r=>h('div',{class:'panel'},head('Entrer un code'),h('p',{class:'lab'},'Colle ici le code d’une partie.'),ta,h('div',{class:'rowb'},backBtn(()=>r(null)),h('button',{class:'btn back',on:click(()=>r(ta.value))},'Charger'))),{back:null});if(t==null)return;const d=fromCode(t);if(!d){SFX.bad();return flash('Ce code n’est pas valable.')}const n=await pickSlot();if(!n)return;const o=readSlot(n);if(o)putBak(n,o);SV.mem[n]={...d,at:Date.now()};lset(keyOf(n),JSON.stringify(SV.mem[n]));cloudPut(n);SFX.save();await flash('Partie ajoutée !')}
+/* emplacement libre, ou choix explicite de la partie à remplacer */
+async function pickSlot(){const f=slots().find(s=>!s.d);if(f)return f.n;for(;;){const n=await screen(r=>h('div',{class:'panel'},head('Quelle partie remplacer ?'),h('div',{class:'grow scroll list'},slots().map(s=>slotRow(s.n,s.d,()=>r(s.n)))),backBtn(()=>r(-1),'Annuler')));if(n===-1)return 0;if(await confirmBox(`Remplacer la partie ${n} ?`,slotInfo(readSlot(n)),'Oui, remplacer'))return n}}
 
 /* ===================== TITRE, GÉNÉRIQUE ===================== */
-function showTitle(){G.scene='title';G.mode='none';B.scene='village';const d=readSave();if(AU.ctx||1)playMusic('title');
-  setBottom(h('div',{class:'panel c choice'},d&&h('button',{class:'btn big green',on:click(()=>startGame(true))},h('span','Continuer',h('small',`${(d.caught||[]).length} ami${(d.caught||[]).length>1?'s':''} · ${['g1','g2','g3'].filter(k=>(d.flags||{})[k]).length} carillon(s) · ${(MAPS[d.map]||MAPS.village).name}`))),
-    h('button',{class:'btn big '+(d?'gold':'green'),on:click(async()=>{if(d){const ok=await screen(r=>h('div',{class:'panel c choice'},h('b',{class:'big'},'Commencer une nouvelle aventure ?'),h('p',{class:'lab c'},'Ta partie actuelle restera là tant que tu ne sauvegardes pas.'),btn('big coral',null,'Oui, tout recommencer',()=>r(1)),btn('big green',null,'Non, revenir',()=>r(0))),{back:()=>showTitle()});if(!ok)return showTitle()}startGame(false)})},h('span','Nouvelle partie')),
-    h('div',{class:'parade'},[0,1,2,20,18,22].map(i=>spriteEl(i,42))),h('p',{class:'lab c'},'Clavier : flèches, Entrée, Échap · Aide dans Réglages')))}
+function showTitle(){G.scene='title';G.mode='none';B.scene='village';SV.slot=0;SV.onTitle=true;const l=latest();playMusic('title');const go=f=>async()=>{SV.onTitle=false;await f()};
+  setBottom(h('div',{class:'panel c choice'},l&&h('button',{class:'btn big green',on:click(go(()=>startGame(l.n)))},h('span','Continuer',h('small',slotInfo(l.d)))),
+    h('button',{class:'btn big '+(l?'gold':'green'),on:click(go(newGame))},h('span','Nouvelle partie')),
+    h('button',{class:'btn big plum',on:click(go(async()=>{const n=await slotsScreen();n?startGame(n):showTitle()}))},h('span',l?'Mes parties':'J’ai un code de partie')),
+    SV.wait?h('p',{class:'lab c'},'Recherche de tes parties en ligne…'):!SV.local&&!SV.cloud&&h('p',{class:'lab c'},'Ce navigateur bloque l’enregistrement : pense à copier ton code dans Réglages.')))}
+async function newGame(){const n=await pickSlot();if(!n)return showTitle();const o=readSlot(n);startGame(0,n,o)}
 function renderTitle(){const W=VW,H=VH,t=G.t;layoutBattle();B.scene='village';cx.drawImage(battleBg(),-12,0);
   for(const i of DUST){if(i>16)break;const x=((hash(i,1)*W*2-t*(.3+hash(i,2)*.3))%(W+20)+W+20)%(W+20)-10,y=((hash(i,3)*H+t*(.3+hash(i,4)*.3))%H);cx.fillStyle=i&1?'#ffc4da':'#ff9cc0';cx.fillRect(x|0,y|0,3,2)}
   const ids=H>230?[0,1,2,6,17,19]:[3,0,1,2,6,19,20],k=1,step=(W+90)/ids.length;ids.forEach((id,i)=>{const x=((i*step+t*.35)%(W+90))-76,y=H-24-(i%2)*15,hop=Math.abs(Math.sin(t/11+i*1.7))*6|0;cx.globalAlpha=.3;cx.drawImage(shadow(44),x+16|0,y-6);cx.globalAlpha=1;const c=creature(id,k,false,(t>>3)%4);cx.drawImage(c,x|0,y-c.height+4-hop)});}
@@ -139,7 +191,7 @@ function hudCredits(){
   CR.l.forEach((s,i)=>{const y=VH+20+i*22-CR.y;if(y<-20||y>VH+10)return;const id=SP.findIndex(q=>q.name===s);if(id>=0){const c=creature(id,.5,false,(G.t>>4)%4);cx.drawImage(c,VW/2-(i%2?100:-60)|0,y-14|0)}txt(s,VW/2,y,{size:i===0?22:13,b:i===0||id>=0,align:'center',color:i===0?'#ffd34d':'#fff2d8'})})}
 
 /* ===================== BOUCLE ===================== */
-async function startGame(load){auInit();await fadeTo(1,350);if(load&&loadGame()){}else{Object.assign(G,{team:[],box:[],bag:{capsule:0,baume:0,elixir:0,tisane:0,grelotor:0},money:120,seen:new Set(),caught:new Set(),flags:{},clock:8,safe:0});G.canAuto=!readSave();place('village',7,14,0)}
+async function startGame(load,slot,old){auInit();await fadeTo(1,350);if(load){if(!loadGame(load)){await fadeTo(0,200);return showTitle()}}else{if(!slot)slot=(slots().find(s=>!s.d)||{n:1}).n;if(old)putBak(slot,old);SV.slot=slot;SV.base=0;SV.frozen=false;Object.assign(G,{play:0,team:[],box:[],bag:{capsule:0,baume:0,elixir:0,tisane:0,grelotor:0},money:120,seen:new Set(),caught:new Set(),flags:{},clock:8,safe:0});place('village',7,14,0)}
   G.scene='world';G.mode='dialog';warm();playMusic(musicFor(curMap()));G.banner={text:curMap().name,t:0};buildExplore(false);await fadeTo(0,350);
   if(!load){await say('Un matin comme les autres à Bourg-Herbette, le village le plus bruyant du monde.');await say('Mais aujourd’hui, en tendant bien l’oreille… il manque quelque chose.')}
   G.mode='explore';refreshExplore()}
@@ -147,6 +199,8 @@ function tick(){G.t++;if(!(G.scene==='world'&&G.mode==='explore'&&!DLG.active))I
   if(G.scene==='world'){updateSky();updateNpcs();if(G.mode==='explore'&&!DLG.active)updateWorld()}
   if(G.scene==='battle')tickBattle();updateDlg();if(G.banner&&G.scene==='world')G.banner.t++;
   if(G.scene==='world'&&G.t%8===0){drawMini();const c=$('#clk');if(c)c.textContent=hhmm()}
+  /* sauvegarde dès qu'une action se termine, puis toutes les 10 s */
+  if(SV.slot&&G.scene!=='title'){G.play=(G.play||0)+1/60;const e=G.scene==='world'&&G.mode==='explore'&&!DLG.active;if(e&&!G.p.moving&&(!SV.was||G.t-SV.t>600)){SV.t=G.t;SV.was=true;autosave()}else if(!e)SV.was=false}
   if(G.scene==='world'&&WX.rain>.6&&!curMap().indoor&&!curMap().dark&&G.t%900===0&&Math.random()<.5){SFX.thunder();G.flash=.5;setTimeout(()=>G.flash=0,90)}}
 function drawWipe(){const t=G.fxT;if(t<.4){cx.fillStyle=`rgba(255,250,230,${Math.abs(Math.sin(t/.4*7.85))*.8})`;cx.fillRect(0,0,VW,VH);return}
   /* ondes sonores qui envahissent l'écran */
@@ -165,7 +219,10 @@ let last=0,acc=0;
 function frame(ts){requestAnimationFrame(frame);let d=Math.min(100,ts-last);last=ts;if(Math.abs(d-16.667)<2.5)d=16.667;acc+=d;let n=0;while(acc>=16.66&&n<6){acc-=16.667;tick();n++}if(n===6)acc=0;if(n)render()}
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,120));
 if(window.ResizeObserver){const o=new ResizeObserver(fit);o.observe($('#sT'));o.observe($('#sB'))}
-addEventListener('pagehide',()=>{if(G.scene==='world'&&G.mode==='explore')autosave()});
-fit();showTitle();requestAnimationFrame(frame);
+const leave=()=>{if(G.scene==='world'&&G.mode==='explore')autosave()};addEventListener('pagehide',leave);document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
+fit();lget(SAVEKEY);showTitle();requestAnimationFrame(frame);cloudOpen();
+/* une nouvelle version de la page hébergée se recharge seule : on reprend la partie là où elle était */
+const hot=window.claude&&window.claude.hot;
+if(hot){try{hot.snapshot(()=>SV.slot&&G.scene!=='title'?{n:SV.slot,d:G.scene==='world'&&G.mode==='explore'?payload():SV.last}:{});const go=x=>{const d=x&&parse(x.d);if(!d||G.scene!=='title')return;if((d.at||0)>=((readSlot(x.n)||{}).at||0)){SV.mem[x.n]=d;lset(keyOf(x.n),JSON.stringify(d))}SV.onTitle=false;startGame(x.n)};hot.ready?hot.ready(go):go(hot.data)}catch(e){}}
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('500 12px Pix'),document.fonts.load('700 12px Pix')]).catch(()=>{});
 window.__G=G;window.__B=B;

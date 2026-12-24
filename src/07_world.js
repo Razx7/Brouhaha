@@ -53,9 +53,12 @@ function drawDlg(){if(!DLG.active)return;const n=Math.max(DLG.kind==='ask'?1:2,D
 const TINT={};const tinted2=(k,f,col)=>TINT[k+col]||(TINT[k+col]=tinted(f(),col));
 
 /* ===================== ENTRÉES ===================== */
-const IN={stack:[],run:false,pending:null,act:false};
+const IN={stack:[],run:false,pending:null,pt:0,act:false};
 const heldDir=()=>IN.stack.length?IN.stack[IN.stack.length-1]:null;
-function dirDown(d){IN.pending=d;if(!IN.stack.includes(d))IN.stack.push(d);if(UI.focus)uiNav(d)}
+/* somme des directions tenues ; la plus récente gagne sur chaque axe */
+const vec=l=>{let x=0,y=0;for(const d of l){const[a,b]=DIRV[d];if(a)x=a;if(b)y=b}return x||y?[x,y]:null};
+function dirDown(d){const n=performance.now();IN.pending=IN.pending&&n-IN.pt<45?[...IN.pending,d]:[d];IN.pt=n;if(!IN.stack.includes(d))IN.stack.push(d);if(UI.focus)uiNav(d)}
+addEventListener('click',()=>auInit(),true);addEventListener('touchend',()=>auInit(),true);/* sur mobile, le son ne démarre qu'au relâchement */
 function dirUp(d){IN.stack=IN.stack.filter(x=>x!==d)}
 function press(b){auInit();
   if(RH.on){if(b==='a'||b==='b')RH.hit();return}
@@ -67,7 +70,7 @@ function press(b){auInit();
 function toggleMute(){setMute(!AU.muted);refreshExplore();SFX.ok()}
 const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',z:'up',w:'up',s:'down',q:'left',a:'left',d:'right'};
 const KBTN={Enter:'a',' ':'a',e:'a',j:'a',Backspace:'b',Escape:'b',x:'b',k:'b',m:'x',Tab:'x',i:'x',c:'y',p:'select'};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.length===1?e.key.toLowerCase():e.key;auInit();
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='TEXTAREA')return;const k=e.key.length===1?e.key.toLowerCase():e.key;auInit();
   if(KEYS[k]){e.preventDefault();if(!e.repeat||UI.focus)dirDown(DIRN[KEYS[k]]);return}
   if(k==='f'&&!e.repeat){$('#fs').click();return}
   if(k==='Shift'){IN.run=true;return}
@@ -77,18 +80,19 @@ addEventListener('blur',()=>{IN.stack=[];IN.run=false});
 document.querySelectorAll('[data-b]').forEach(el=>{const b=el.dataset.b;
   el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');if(b==='b')IN.run=true;press(b);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}});
   const up=()=>{el.classList.remove('on');if(b==='b')IN.run=false};for(const n of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(n,up)});
-(function dpad(){const el=$('#dpad'),zone=$('#cl'),arms={0:$('.d',el),1:$('.l',el),2:$('.r',el),3:$('.u',el)};let cur=null,pid=null;
-  const at=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;return Math.hypot(x,y)<.08?null:Math.abs(x)>Math.abs(y)?(x<0?1:2):(y<0?3:0)};
-  const set=d=>{if(d===cur)return;if(cur!=null){dirUp(cur);arms[cur].classList.remove('on')}cur=d;if(d!=null){dirDown(d);arms[d].classList.add('on')}};
+(function dpad(){const el=$('#dpad'),zone=$('#cl'),arms={0:$('.d',el),1:$('.l',el),2:$('.r',el),3:$('.u',el)};let cur=[],pid=null;
+  /* secteurs : 54° pour chaque direction, 36° pour chaque diagonale */
+  const at=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;if(Math.hypot(x,y)<.08)return[];const h_=x<0?1:2,v=y<0?3:0,a=Math.abs(x),b=Math.abs(y),m=a>b?h_:v;return Math.min(a,b)>Math.max(a,b)*.51&&!UI.focus?[m,m===h_?v:h_]:[m]};
+  const set=l=>{for(const d of cur)if(!l.includes(d)){dirUp(d);arms[d].classList.remove('on')}for(const d of l)if(!cur.includes(d)){dirDown(d);arms[d].classList.add('on')}cur=l};
   /* un nouveau doigt prend toujours la main : la croix ne peut pas rester bloquée */
   zone.addEventListener('pointerdown',e=>{e.preventDefault();auInit();pid=e.pointerId;try{zone.setPointerCapture(pid)}catch(_){}set(at(e))});
   zone.addEventListener('pointermove',e=>{if(e.pointerId===pid)set(at(e))});
-  const end=e=>{if(e.pointerId!==pid)return;pid=null;set(null)};for(const n of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(n,end);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){pid=null;set(null);IN.stack=[];IN.run=false}})})();
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;set([])};for(const n of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(n,end);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){pid=null;set([]);IN.stack=[];IN.run=false}})})();
 /* dans une page intégrée, le clavier n'arrive qu'une fois la fenêtre active */
 addEventListener('pointerdown',()=>{try{window.focus()}catch(_){}},true);try{window.focus()}catch(_){}
 /* menus : l'action part dès l'appui ; dans les listes qui défilent, elle attend le relâchement */
-$('#bscale').addEventListener('pointerdown',e=>{IN.eat=false;const b=e.target.closest('.btn');if(DLG.active&&DLG.kind==='say'&&!UI.focus&&!RH.on){e.preventDefault();dlgAdvance();IN.eat=true;return}if(!b||b.disabled||b.closest('.scroll')||b.classList.contains('tap')||e.button>0)return;IN.eat=true;b.click()});
+$('#bscale').addEventListener('pointerdown',e=>{IN.eat=false;const b=e.target.closest('.btn');if(DLG.active&&DLG.kind==='say'&&!UI.focus&&!RH.on){e.preventDefault();dlgAdvance();IN.eat=true;return}if(!b||b.disabled||b.closest('.scroll')||b.dataset.late||b.classList.contains('tap')||e.button>0)return;IN.eat=true;b.click()});
 $('#bscale').addEventListener('click',e=>{if(e.isTrusted&&IN.eat&&e.detail){IN.eat=false;e.stopPropagation();e.preventDefault()}},true);
 $('#top').addEventListener('pointerdown',()=>{auInit();if(RH.on)RH.hit();else if(DLG.active&&DLG.kind==='say')dlgAdvance()});
 (function fullscreen(){const b=$('#fs'),el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen,ex=document.exitFullscreen||document.webkitExitFullscreen;if(!req){b.hidden=true;return}
@@ -111,12 +115,15 @@ function updateNpcs(){const m=curMap();for(const n of npcsOf(m)){
   n.t=(n.t??rnd(60,200))-1;if(n.t>0)continue;n.t=rnd(80,260);n.dir=rnd(0,3);const[a,b]=DIRV[n.dir],X=n.x+a,Y=n.y+b;
   if(Math.random()<.6&&Math.abs(X-n.hx)<=2&&Math.abs(Y-n.hy)<=2&&!blocked(X,Y)&&!(X===G.p.x&&Y===G.p.y)&&!(G.p.moving&&X===G.p.x+G.p.dx&&Y===G.p.y+G.p.dy)&&!m.warps[X+','+Y]&&m.tile(X,Y)!==','){n.mv=[a,b];n.pr=0}}}
 function updateWorld(){const p=G.p,m=curMap();
-  if(p.moving){const sp=(IN.run||G.runLock)?6:11;p.f=(p.f||0)+1;p.prog=Math.min(TS,Math.round(p.f*TS/sp));p.st+=TS/sp;if(p.f<sp)return;p.f=0;
+  if(p.moving){const sp=Math.round(((IN.run||G.runLock)?6:11)*(p.dx&&p.dy?1.41:1));p.f=(p.f||0)+1;p.prog=Math.min(TS,Math.round(p.f*TS/sp));p.st+=TS/sp;if(p.f<sp)return;p.f=0;
     p.x+=p.dx;p.y+=p.dy;p.prog=0;p.moving=false;G.fol.ox=G.fol.x;G.fol.oy=G.fol.y;afterStep();if(G.mode!=='explore')return;if(IN.act){IN.act=false;interact();if(G.mode!=='explore')return}}
-  let d=heldDir();if(d==null&&IN.pending!=null)d=IN.pending;IN.pending=null;
-  if(d==null){p.idle++;p.st=0;return}
-  p.dir=d;
-  const[dx,dy]=DIRV[d],nx=p.x+dx,ny=p.y+dy;
+  const w=vec(IN.stack)||(IN.pending&&vec(IN.pending));IN.pending=null;
+  if(!w){p.idle++;p.st=0;return}
+  let[dx,dy]=w;const free=(a,b)=>!blocked(p.x+a,p.y+b);
+  /* en diagonale, on ne coupe pas les angles : si un côté est pris, on glisse le long de l'obstacle */
+  if(dx&&dy&&!(free(dx,dy)&&free(dx,0)&&free(0,dy))){const h_=free(dx,0),v=free(0,dy),keepV=DIRV[p.dir][1]===dy;if(h_&&v)keepV?dx=0:dy=0;else if(v)dx=0;else if(h_)dy=0;else keepV?dx=0:dy=0}
+  if(!(dx&&dy&&(DIRV[p.dir][0]===dx||DIRV[p.dir][1]===dy)))p.dir=dx?(dx<0?1:2):(dy<0?3:0);
+  const nx=p.x+dx,ny=p.y+dy;
   if(blocked(nx,ny)){p.idle++;p.st=0;if(!p.bump||G.t-p.bump>24){p.bump=G.t;SFX.bump()}return}
   if(m.tile(nx,ny)===','&&!G.team.length){G.mode='dialog';IN.stack=[];sayAll(['Les hautes herbes bruissent… Il y a sûrement des Brouhas là-dedans !','Mieux vaut avoir un compagnon avant d’y aller. La Prof. Mirabelle t’attend au laboratoire, au toit vert !']).then(()=>{G.mode='explore';refreshExplore()});return}
   /* le premier Brouha en forme suit le joueur, une case derrière */
