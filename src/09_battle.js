@@ -166,8 +166,9 @@ async function gainXp(c,amt,quiet){if(c.lvl>=MAXLV)return;c.xp+=amt;const mine=c
     c.xp-=need;const o={...c};c.lvl++;calc(c);c.hp=Math.min(c.maxhp,c.hp+c.maxhp-o.maxhp);if(mine){B.hpd.ally=c.hp;B.xpf=0;B.al.white=8;B.waves.push({x:AL.x,y:AL.y-30,r:4,v:3,max:80,c:'#ffe95c'})}SFX.lvl();
     await say(`${cname(c)} passe au niveau ${c.lvl} !`,{auto:quiet?700:1000});if(mine)await say(`PV +${c.maxhp-o.maxhp}  ·  Att. +${c.atk-o.atk}  ·  Déf. +${c.def-o.def}  ·  Vit. +${c.spd-o.spd}`,{auto:1200});
     await learnAt(c)}}
-async function learnAt(c){for(const[l,mv]of SP[c.id].learn){if(l!==c.lvl||c.moves.includes(mv))continue;if(c.moves.length<4){c.moves.push(mv);await say(`${cname(c)} apprend ${mv} !`);continue}
-  showPrompt(`${cname(c)} veut apprendre ${mv}. Quelle attaque oublier ?`);const i=await forgetScreen(c,mv);hideDlg();if(i>=0){const old=c.moves[i];c.moves[i]=mv;await say(`${cname(c)} oublie ${old} et apprend ${mv} !`)}else await say(`${cname(c)} n’apprend pas ${mv}.`)}}
+async function learnAt(c){for(const[l,mv]of SP[c.id].learn)if(l===c.lvl&&!c.moves.includes(mv))await learnMove(c,mv)}
+async function learnMove(c,mv){if(c.moves.length<4){c.moves.push(mv);return say(`${cname(c)} apprend ${mv} !`)}
+  showPrompt(`${cname(c)} veut apprendre ${mv}. Quelle attaque oublier ?`);const i=await forgetScreen(c,mv);hideDlg();if(i>=0){const old=c.moves[i];c.moves[i]=mv;await say(`${cname(c)} oublie ${old} et apprend ${mv} !`)}else await say(`${cname(c)} n’apprend pas ${mv}.`)}
 function canUse(k,c){const i=ITEMS[k];return i.revive?c.hp<=0:i.heal?c.hp>0&&(c.hp<c.maxhp||!!(i.cure&&c.st)):false}
 function applyItem(k,c){const i=ITEMS[k];G.bag[k]--;const h0=c.hp;if(i.revive)c.hp=Math.floor(c.maxhp*i.revive);if(i.heal)c.hp=Math.min(c.maxhp,c.hp+i.heal);if(i.cure||i.revive)c.st=null;return c.hp-h0}
 async function doItem(a){const it=ITEMS[a.k];if(!it.cap){const c=G.team[a.i],q=applyItem(a.k,c);SFX.heal();if(c===B.ally){B.waves.push({x:AL.x,y:AL.y-30,r:4,v:3,max:70,c:'#8fffc0'});await setHp('ally',c.hp)}await say(`${cname(c)} récupère ${q} PV !`,{auto:800});return foeTurn()}
@@ -191,7 +192,9 @@ async function endBattle(res,scripted){hideDlg();for(const c of G.team)if(c.st==
 /* ---------- évolution ---------- */
 const EV={t:0,a:0,b:0,on:false};
 async function evolve(c){const a=c.id,b=SP[a].evo;Object.assign(EV,{on:true,a,b,t:0});G.scene='evo';G.mode='battle';hideDlg();battleIdle('Que se passe-t-il ?');await animate(300,t=>G.fade=1-t);cry(a);await say(`Oh ? ${SP[a].name} vibre de tout son corps !`,{auto:1100});stopMusic();SFX.evo();await animate(3000,t=>EV.t=t);G.flash=1;SFX.catchOk();EV.t=2;animate(700,t=>G.flash=1-t);
-  const o=c.maxhp;c.id=b;calc(c);c.hp=Math.min(c.maxhp,c.hp+c.maxhp-o);G.seen.add(b);G.caught.add(b);cry(b);await say(`${SP[a].name} devient ${SP[b].name} !`);await learnAt(c);await animate(300,t=>G.fade=t);EV.on=false;G.scene='world';playMusic(musicFor(curMap()))}
+  const o=c.maxhp;c.id=b;calc(c);c.hp=Math.min(c.maxhp,c.hp+c.maxhp-o);G.seen.add(b);G.caught.add(b);cry(b);await say(`${SP[a].name} devient ${SP[b].name} !`);await learnAt(c);
+  /* évolution tardive : propose aussi la meilleure attaque que la nouvelle forme aurait déjà apprise */{const m=SP[b].learn.filter(x=>x[0]<c.lvl&&x[0]>=SP[a].evoL&&MOVES[x[1]].p).pop();if(m&&!c.moves.includes(m[1])&&MOVES[m[1]].p>Math.max(0,...c.moves.filter(q=>MOVES[q].t===MOVES[m[1]].t).map(q=>MOVES[q].p)))await learnMove(c,m[1])}
+  await animate(300,t=>G.fade=t);EV.on=false;G.scene='world';playMusic(musicFor(curMap()))}
 function renderEvo(){const t=EV.t,W=VW,H=VH;cx.fillStyle='#2a1f56';cx.fillRect(0,0,W,H);for(let i=0;i<14;i++){const r=((G.t*1.6+i*26)%364);ringPx(W/2,H*.44,r,i%2?'#4a3a8a':'#5f4cae',3)}
   const k=Math.min(2,Math.max(1.4,H/150)),show=t>=2?EV.b:t<=0?EV.a:Math.sin(Math.pow(t,2.2)*70)>0?EV.b:EV.a,im=creature(show,k,false,(G.t>>4)%4),c=t>0&&t<2?tinted2('ev'+show+k,()=>creature(show,k),'#fff6d8'):im,s=t>0&&t<2?1+Math.sin(t*40)*.05:1;
   if(GL3.ok){const z=Math.min(W,H*.8)|0,v=GL3.view(show,t>=2?Math.sin(G.t/40)*.5:G.t/(t>0?6:40),z,z);if(v){if(t>0&&t<2){cx.save();cx.filter='brightness(3)';cx.drawImage(v,(W-z)/2|0,H*.44-z*.5|0);cx.restore()}else cx.drawImage(v,(W-z)/2|0,H*.44-z*.5|0)}}else cx.drawImage(c,Math.round(W/2-c.width*s/2),Math.round(H*.44+38*k-c.height*s),c.width*s|0,c.height*s|0);if(t>=2)for(let i=0;i<16;i++){const a=i/16*6.283+G.t/60,r=70+Math.sin(G.t/14+i)*8;cx.drawImage(tinted2('note',()=>NOTE_,['#ffe95c','#ff9ab0','#8fffd0'][i%3]),W/2+Math.cos(a)*r|0,H*.44+Math.sin(a)*r*.8|0)}}
