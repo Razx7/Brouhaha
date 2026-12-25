@@ -52,6 +52,12 @@ const CHAR={
  citadin:{skin:'#e8c0a0',hair:'#3a3a6a',hs:'meches',top:'#4a4a7a',pants:'#24244a',shoe:'#ff5ab0',coat:'#5a5a9a',hat:'casque',hatc:'#ff5ab0',eye:'#4a5ac8'},
  citadine:{skin:'#c08a64',hair:'#4af0e0',hs:'bob',top:'#ff5ab0',pants:'#2a2450',shoe:'#4af0e0',hat:'casque',hatc:'#4af0e0',eye:'#8a3ac8'},
  solo:{skin:'#e0b490',hair:'#e8e0f8',hs:'pointes',top:'#1d1834',pants:'#1d1834',shoe:'#ffd04a',coat:'#e8edf8',hat:'casque',hatc:'#ffd04a',scarf:'#ffd04a',eye:'#5a6ac8'},
+ nurse7:{skin:'#ffe0d0',hair:'#ff9ac8',hs:'long',top:'#fff6fa',pants:'#c87ab0',shoe:'#8a4a6a',apron:'#ffc0dc',dress:1,eye:'#c84a8a'},
+ confiseur:{skin:'#f0c8a8',hair:'#7a4a2a',hs:'bob',top:'#fff6ec',pants:'#8a5a3a',shoe:'#5a3424',apron:'#ff9ac0',scarf:'#8ad8c8',hat:'bandeau',hatc:'#ffffff',eye:'#8a4a2a'},
+ zoereine:{skin:'#8a5a3c',hair:'#ff5a7a',hs:'meches',top:'#fff0a0',pants:'#ff9ac8',shoe:'#ffd04a',coat:'#ff7ab0',dress:1,hat:'bandeau',hatc:'#ffd04a',scarf:'#8ae0d8',eye:'#5a3a2a'},
+ valet:{skin:'#c8c8d8',hair:'#3a3a4a',hs:'court',top:'#f0f0f8',pants:'#24243a',shoe:'#14142a',coat:'#3a3a5a',scarf:'#8a2a4a',eye:'#6a8a9a'},
+ baronne:{skin:'#dcd8ec',hair:'#4a3a6a',hs:'chignon',top:'#3a2a5a',pants:'#2a1e44',shoe:'#14102a',dress:1,coat:'#5a3a7a',scarf:'#d8c8f0',eye:'#8a6ac8'},
+ dormeur:{skin:'#f6c79c',hair:'#5a3626',hs:'pointes',top:'#8ab0e8',pants:'#8ab0e8',shoe:'#e8e8f4',scarf:'#ffffff',eye:'#3a7a5a'},
 };
 const PEO={};let REC=null;/* atelier 3D : quand il est actif, le dessin est enregistré pour être mis en volume */
 /* sprite 32×40, pieds à y=38 ; fr : 0 repos, 1/3 enjambées, 2 passage */

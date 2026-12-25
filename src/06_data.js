@@ -21,6 +21,7 @@ const MOVES={
  'Air de lyre':{t:'Vent',p:85,acc:100},'Tango du marais':{t:'Onde',p:85,acc:95,fx:{drain:.3}},'Lueur égarée':{t:'Ombre',p:75,acc:100},'Solo de lave':{t:'Braise',p:95,acc:90,fx:{brule:.2}},'Lames de basalte':{t:'Roc',p:95,acc:90},'Cent aiguilles':{t:'Éclair',p:90,acc:95,fx:{para:.15}},'Jet d’encre':{t:'Onde',p:80,acc:100,fx:{foe:['atk',-1],ch:.3}},'Cor des abysses':{t:'Onde',p:95,acc:90},'Pliage coupant':{t:'Neutre',p:90,acc:100},'Glas profond':{t:'Acier',p:95,acc:90},'Souvenir volé':{t:'Ombre',p:85,acc:100,fx:{drain:.3}},'Page blanche':{t:'Ombre',p:110,acc:90},
  'Glands-maracas':{t:'Neutre',p:95,acc:100},'Ronflement':{t:'Flore',p:95,acc:95,fx:{foe:['atk',-1],ch:.2}},'Archet hanté':{t:'Ombre',p:95,acc:95},'Double croche':{t:'Vent',p:50,acc:100,fx:{prio:1}},'Volée noire':{t:'Vent',p:100,acc:95},'Lustre ardent':{t:'Braise',p:105,acc:90,fx:{brule:.2}},'Tour de manège':{t:'Acier',p:95,acc:95},'Pop-pop-pop':{t:'Braise',p:90,acc:100},'Clair de lune':{t:'Astral',p:90,acc:100},'Coulisse cosmique':{t:'Acier',p:100,acc:95},'Chute d’étoile':{t:'Roc',p:105,acc:90},'Dernière note':{t:'Astral',p:115,acc:90},
  'Contre-ut':{t:'Vent',p:105,acc:95},'Bongo furieux':{t:'Flore',p:105,acc:95},'Charme grave':{t:'Ombre',p:100,acc:95,fx:{dodo:.12}},'Coup de grelot':{t:'Éclair',p:60,acc:100,fx:{prio:1}},'Slap foudroyant':{t:'Éclair',p:110,acc:95,fx:{para:.1}},'Pleine puissance':{t:'Acier',p:100,acc:100},'Scratch':{t:'Ombre',p:100,acc:100,fx:{foe:['def',-1],ch:.25}},'Pas de boléro':{t:'Acier',p:110,acc:95},'Glissando irisé':{t:'Astral',p:105,acc:100},'Gamme givrée':{t:'Givre',p:105,acc:95},'Aria bulleuse':{t:'Onde',p:105,acc:100,fx:{drain:.2}},'Grand désaccord':{t:'Éclair',p:110,acc:90,fx:{para:.1}},
+ 'Câlin collant':{t:'Neutre',p:100,acc:100,fx:{drain:.25}},'Double croquant':{t:'Roc',p:110,acc:95},'Souffle sucré':{t:'Givre',p:70,acc:100},'Tempête de dragées':{t:'Givre',p:115,acc:92},'Hou-hou bémol':{t:'Ombre',p:110,acc:95},'Clac-clac':{t:'Roc',p:108,acc:98},'Toile accordée':{t:'Flore',p:105,acc:100,fx:{para:.12}},'Marche vide':{t:'Acier',p:115,acc:92},'Éclat de miroir':{t:'Astral',p:108,acc:100},'Bâillement royal':{t:'Vent',p:105,acc:95,fx:{dodo:.12}},'Coup de crayon':{t:'Neutre',p:112,acc:98},'Et si…':{t:'Astral',p:110,acc:95},
 };
 const SP=[
  ['Feuillou','Flore',45,49,49,45,64,.45,'Son bourgeon capte le soleil. Il pousse mieux quand on lui parle.',[[1,'Charge'],[1,'Fouet-liane'],[6,'Spore-feuille'],[10,'Vampigraine'],[14,'Berceuse']],8,14],
@@ -111,6 +112,18 @@ const SP=[
  ['Escargamme','Givre',118,102,128,28,205,.22,'Monte la gamme en une heure. La redescend le lendemain. Ne le pressez pas.',[[1,'Blizzard sonore'],[1,'Carapace'],[85,'Gros dodo'],[89,'Gamme givrée']]],
  ['Axolalto','Onde',112,108,96,92,205,.24,'Si sa voix se casse, elle repousse. En mieux.',[[1,'Cor des abysses'],[1,'Gros dodo'],[85,'Cri strident'],[89,'Aria bulleuse']]],
  ['Discorde','Éclair',118,114,108,112,310,.03,'Deux têtes, deux chansons, un seul cœur. Elles ont mis mille ans à s’en rendre compte.',[[1,'Slap foudroyant'],[1,'Solo de lave'],[1,'Blizzard sonore'],[1,'Grand désaccord']]],
+ ['Guimollo','Neutre',126,104,96,70,205,.26,'Si doux que ses adversaires s’excusent. Colle un peu quand il fait chaud.',[[1,'Glands-maracas'],[1,'Gros dodo'],[90,'Berceuse'],[93,'Câlin collant']]],
+ ['Macaronde','Roc',102,112,124,78,205,.24,'Croustillant dehors, rythmé dedans. Claque des coques quand on passe le dessert.',[[1,'Chute d’étoile'],[1,'Carapace'],[90,'Coup de tête'],[94,'Double croquant']]],
+ ['Dragelet','Givre',86,98,84,98,165,.3,'Son souffle recouvre tout d’une fine couche de sucre. Les parents sont contre.',[[1,'Souffle sucré'],[1,'Morsure'],[91,'Chant céleste']],91,94],
+ ['Dragélice','Givre',114,124,104,112,250,.1,'Ses ailes de verre jouent toutes seules quand le vent se lève. Il fait semblant de jouer.',[[1,'Souffle sucré'],[1,'Air de lyre'],[92,'Gamme givrée'],[96,'Tempête de dragées']]],
+ ['Spectrombone','Ombre',98,120,90,114,210,.22,'Traverse les murs. Son trombone, non. Il l’oublie à chaque fois.',[[1,'Archet hanté'],[1,'Double croche'],[92,'Cri strident'],[95,'Hou-hou bémol']]],
+ ['Squelophone','Roc',96,122,98,110,210,.22,'Joue sur ses propres côtes. La quatrième est un peu fausse depuis une chute.',[[1,'Lames de basalte'],[1,'Slap foudroyant'],[92,'Échauffement'],[95,'Clac-clac']]],
+ ['Arachnarpe','Flore',104,112,102,116,210,.22,'Tisse des harpes entre les portes. Merci de passer en jouant.',[[1,'Grelots piquants'],[1,'Archet hanté'],[93,'Reflet moqueur'],[96,'Toile accordée']]],
+ ['Armurmure','Acier',110,116,132,54,215,.18,'Il n’y a personne à l’intérieur. Il en est le premier surpris.',[[1,'Pas de boléro'],[1,'Blindage'],[93,'Charme grave'],[97,'Marche vide']]],
+ ['Miroitelet','Astral',98,114,96,122,215,.22,'Roi d’un royaume qui n’existe que dans les flaques.',[[1,'Glissando irisé'],[1,'Air de lyre'],[95,'Reflet moqueur'],[98,'Éclat de miroir']]],
+ ['Oreillion','Vent',128,110,112,64,215,.22,'Roi de la sieste. Son rugissement est un ronflement qui a mal tourné.',[[1,'Contre-ut'],[1,'Gros dodo'],[95,'Berceuse'],[98,'Bâillement royal']]],
+ ['Croquinote','Neutre',100,118,92,120,215,.22,'Quelqu’un a commencé à le dessiner, puis est allé goûter. Il continue tout seul.',[[1,'Pliage coupant'],[1,'Fausse note'],[95,'Double croche'],[98,'Coup de crayon']]],
+ ['Essi','Astral',120,112,110,118,320,.03,'La septième note. Elle a toujours été là, entre La et Do, à attendre qu’on la joue.',[[1,'Éclat de miroir'],[1,'Aria bulleuse'],[1,'Berceuse'],[1,'Et si…']]],
 ].map((a,id)=>({id,name:a[0],t:a[1],hp:a[2],atk:a[3],def:a[4],spd:a[5],xp:a[6],catch:a[7],desc:a[8],learn:a[9],evo:a[10],evoL:a[11]}));
 const ITEMS={
  capsule:{n:'Grelot',ic:'grelot',d:'Son tintement invite un Brouha sauvage à devenir ton ami.',price:60,cap:1},
@@ -119,7 +132,7 @@ const ITEMS={
  elixir:{n:'Sirop de miel',ic:'elixir',d:'Rend 70 PV et soigne brûlure, paralysie et sommeil.',price:120,heal:70,cure:1},
  tisane:{n:'Tisane tonique',ic:'tisane',d:'Remet sur pied un Brouha K.O. avec la moitié de ses PV.',price:180,revive:.5},
 };
-const MAXLV=100,needXp=l=>Math.round(l*12+Math.max(0,l-25)*l*1.1);
+const MAXLV=120,needXp=l=>Math.round(l*12+Math.max(0,l-25)*l*1.1);
 function calc(c){const s=SP[c.id],L=c.lvl,f=b=>Math.floor(2*b*L/100)+5;c.maxhp=Math.floor(2*s.hp*L/100)+L+10;c.atk=f(s.atk);c.def=f(s.def);c.spd=f(s.spd)}
 function movesAt(id,lvl){return[...new Set(SP[id].learn.filter(x=>x[0]<=lvl).map(x=>x[1]))].slice(-4)}
 function mkCreature(id,lvl){const c={id,lvl,xp:0,moves:movesAt(id,lvl)};calc(c);c.hp=c.maxhp;return c}
@@ -128,7 +141,7 @@ const typeMul=(mt,dt)=>(EFF[mt]&&EFF[mt][dt])||1;
 
 /* ===================== CARTES ===================== */
 const MAPS={};
-const SOLIDG=new Set(['~','#','v','l']),SOLIDO=new Set([...'TPYXBROLSUKHFNGVZAQJWIEMC1234567890%&']);
+const SOLIDG=new Set(['~','#','v','l']),SOLIDO=new Set([...'TPYXBROLSUKHFNGVZAQJWIEMC1234567890%&$*+()']);
 class GMap{
  constructor(id,name,w,h_,base,o={}){Object.assign(this,{id,name,w,h:h_,warps:{},npcs:[],items:[],signs:{},houses:[],chunks:{},deco:[],indoor:false,music:'village',pal:'village',wild:null},o);this.g=Array.from({length:h_},()=>Array(w).fill(base));this.o=Array.from({length:h_},()=>Array(w).fill(''));this.rng=mulberry(seedOf(id)+(o.seed||0));MAPS[id]=this}
  in(x,y){return x>=0&&y>=0&&x<this.w&&y<this.h}
@@ -467,6 +480,40 @@ room('shop6','Comptoir du Tam-Tam',['#############','#############','#eee.bkb.ee
  m.npc({x:30,y:25,dir:0,char:'coraline',name:'Coraline, en renfort',trainer:1,sight:4,fixed:1,team:[[86,88],[60,88]],prize:3000,talk:['Je t’ai apporté une tasse de thé. Elle s’est renversée sur l’arc-en-ciel. Duel pour me faire pardonner ?'],lose:'Tu écoutes vraiment bien.',after:['On entend deux voix, là-haut. Elles disent la même chose. En même temps. En criant.']}).npc({x:15,y:17,dir:0,char:'severin',name:'Séverin, en renfort',trainer:1,sight:4,fixed:1,team:[[84,88],[9,89],[77,88]],prize:3100,talk:['Tu te souviens ? Le bois, le premier carillon. Tu as grandi. Montre-moi.'],lose:'Oui. Vraiment grandi.',after:['Un arbre n’est jamais d’accord avec le vent. Regarde comme ils dansent.']})
   .npc({x:7,y:10,dir:0,char:'maestro',name:'Maestro Métronome',talk:'maestro6',fixed:1}).npc({x:21,y:4,dir:0,crea:87,name:'Discorde',talk:'discorde',fixed:1,end6:1});
  m.item(35,29,'grelotor',6).item(34,16,'elixir',6).item(14,20,'tisane',5)})();
+
+/* ===================== CHAPITRE 7 : LA NOTE QUI MANQUE ===================== */
+room('center7','Refuge en Guimauve',['#############','#############','#kp..m_..pkk#','#...........#','#..ccccccc..#','#...........#','#h.........h#','#...........#','#p.........p#','######D######'],{wallc:'#ffe0ee',rugs:[[4,6,5,2,'#ff9ac8']],deco:[['fen',3],['notes',8],['fen',10]]})
+ .npc({x:6,y:3,dir:0,char:'nurse7',name:'Soigneuse Dragée',talk:'nurse',fixed:1});
+room('shop7','Confiserie du Rêve',['#############','#############','#eee.bkb.eee#','#...........#','#...ccccc...#','#...........#','#ee.......bb#','#...........#','#p.........p#','######D######'],{wallc:'#d8f4ec',rugs:[[4,6,5,2,'#c87ab0']],deco:[['cadre',4],['horloge',8]]})
+ .npc({x:6,y:3,dir:0,char:'confiseur',name:'Nougat, marchand',talk:'shop',fixed:1});
+
+MAPS.village.npc({x:24,y:21,dir:0,crea:47,name:'Carillange, veilleur',talk:'reve',fixed:1,c7:1});
+(function sucre(){const m=new GMap('sucre','Pays Sucré',46,42,'~',{pal:'sucre',music:'sucre',amb:'sugar'}),r=m.rng;m.wild={r:[[88,30,90],[89,26,90],[90,24,89],[71,10,90],[84,10,90]],rate:.12};
+ const p=[[21,40],[21,32],[9,27],[10,15],[23,17],[35,23],[36,13],[24,5],[24,0]];m.path(p,4,'h').blob(22,33,13,5.4,'h').blob(9,26,7,5,'h').blob(10,15,6.4,5,'h').blob(24,17,7,4.4,'h').blob(35,23,7,5,'h').blob(37,12,7.6,5,'h').blob(24,5,6.4,3.8,'h').path([[14,18],[19,19]],3,'b').path([[15,29],[12,28]],3,'b').path([[29,20],[31,21]],3,'b').path([[29,8],[32,10]],3,'b');
+ m.blob(7,27,4,2.6,'.','h').blob(9,13.6,3.8,2.2,'.','h').blob(24,15.6,4,1.8,'.','h').blob(37,25,4,2.2,'.','h').blob(12,33,2.6,2.4,'.','h').blob(7,27,3.4,2,',','.').blob(9,13.6,3,1.6,',','.').blob(24,15.6,3.2,1.2,',','.').blob(37,25,3.2,1.6,',','.').blob(12,33,2,1.6,',','.');
+ for(const y of[0,1,2,3])for(const x of[23,24,25,26])m.set(x,y,'h');m.house('center7',14,33,5,2,{roof:'#ff8ab8',win:[0,3.7],sign:'coeur',scol:'#ffffff',wall:'#fff4e0',flat:1},'center7',6,8);m.house('shop7',27,33,5,2,{roof:'#7ad0c8',win:[0,3.7],sign:'sac',scol:'#ffffff',wall:'#ffe8f2',flat:1},'shop7',6,8);
+ for(let x=34;x<=40;x++)m.put(x,10,'H');m.big=[{x:37,y:10,w:224,h:196,f:()=>cakeCastle(),n:1}];m.scatter('$',.045,'h').scatter('*',.035,'h').scatter('+',.03,'h').scatter('$',.06,'.').scatter('f',.08,'.');
+ m.clear([[21,39],[21.5,34],[16,35]]).clear([[21.5,35],[29,35]]).clear([[21.5,34],[9.5,28],[11,16],[23,18],[35.5,24],[36,13],[30,9],[24.5,5],[24.5,0]]).clear([[36,13],[38,13]]);for(const x of[24,25])m.warp(x,0,'manoir',x-2,39,3);
+ m.npc({x:24,y:37,dir:0,crea:47,name:'Carillange, veilleur',talk:'reveil',fixed:1}).npc({x:11,y:21,dir:0,char:'confiseur',name:'Berlingot',trainer:1,sight:4,fixed:1,team:[[88,90],[90,89]],prize:3300,talk:['Et si les nuages étaient en barbe à papa ? Ils le sont ! Et si je te battais ?'],lose:'Et si on disait que ça ne comptait pas ?',after:['Ici, il suffit de dire « et si ». Fais attention à la suite de la phrase.']}).npc({x:29,y:21,dir:1,char:'confiseur',name:'Réglisse',trainer:1,sight:4,fixed:1,team:[[89,90],[85,90],[88,91]],prize:3400,talk:['Goûte la rivière ! Du chocolat ! Je n’ai plus jamais faim. … Je n’ai plus jamais envie, non plus.'],lose:'Ça, ça avait du goût.',after:['La reine gagne toujours. C’est la règle. C’est elle qui l’a rêvée.']})
+  .npc({x:37,y:12,dir:0,char:'zoereine',name:'Zoé, reine du Pays Sucré',trainer:1,sight:0,talk:'g14',fixed:1});
+ m.item(5,25,'grelotor',6).item(8,17,'elixir',6).item(26,19,'tisane',5).item(21,6,'elixir',4);m.sign(25,32,'PAYS SUCRÉ','Et si… on ne se brossait pas les dents ?')})();
+
+(function manoir(){const m=new GMap('manoir','Manoir des Regrets',46,42,'t',{pal:'manoir',music:'manoir',amb:'wisps'}),r=m.rng;m.wild={r:[[92,30,93],[93,26,93],[94,24,94],[95,18,94]],rate:.12};
+ m.ring(3,()=>'X').scatter('X',.4,'t');const p=[[22,41],[22,33],[9,28],[9,19],[22,16],[35,19],[37,9],[33,3],[22,2],[22,0]];
+ m.path(p,4,'t').blob(22,33,7,4.4,'t').blob(9,28,6,4.6,'t').blob(9,18,5.4,4.6,'t').blob(23,17,11,4,'t').blob(36,19,6,5,'t').blob(37,9,5,4,'t').path([[22,33],[36,31]],3,'t').blob(37,30,5.4,4.4,'t');m.path([[22.5,41],[22.5,33],[9.5,28.5],[9.5,19.5],[22.5,16.5],[35.5,19.5],[37.5,10],[33.5,3.5],[22.5,2.5],[22.5,0]],2,'q');
+ m.blob(7,30,3.4,2.2,'.','t').blob(6.6,16.6,2.8,2.2,'.','t').blob(39,20,3,2.6,'.','t').blob(38,31,3.6,2.4,'.','t').blob(7,30,2.8,1.8,',','.').blob(6.6,16.6,2.2,1.8,',','.').blob(39,20,2.4,2.2,',','.').blob(38,31,3,2,',','.');
+ for(let x=18;x<=26;x++)for(const y of[12,13])m.put(x,y,'H');m.big=[{x:22,y:13,w:256,h:204,f:()=>mansion(),n:1}];m.scatter('(',.1,'t',(x,y)=>x>4&&x<41&&y>4).scatter('6',.02,'t');for(const[x,y]of[[20,35],[25,35],[12,25],[12,21],[17,16],[28,16],[32,22],[39,15],[35,6],[27,5],[20,4],[25,40],[20,40]])m.put(x,y,')');
+ m.clear([[22,41],[22.5,33],[9.5,28],[9.5,19],[22.5,16.5],[35.5,19.5],[37.5,10],[33.5,3.5],[22.5,2.5],[22.5,0]]).clear([[22.5,33],[37,31]]);for(const x of[22,23]){m.warp(x,41,'sucre',x+2,1,0);m.warp(x,0,'silence',x-1,1,0)}
+ m.npc({x:10,y:24,dir:0,char:'valet',name:'Majordome Soupente',trainer:1,sight:4,fixed:1,team:[[92,93],[94,93]],prize:3700,talk:['Madame ne reçoit pas. Madame regrette. C’est son occupation principale.'],lose:'Je regrette d’avoir essayé.',after:['Chaque pierre, ici, est une phrase qu’on n’a pas dite.']}).npc({x:31,y:18,dir:1,char:'valet',name:'Jardinier Chrysanthème',trainer:1,sight:4,fixed:1,team:[[93,94],[95,94],[66,94]],prize:3800,talk:['Et si j’avais planté des tulipes ? Et si j’avais arrosé ? Et si, et si… En garde.'],lose:'Et si je replantais ?',after:['Derrière le manoir, le chemin mène à un village tout gris. Tu vas le reconnaître. Pas lui.']})
+  .npc({x:22,y:15,dir:0,char:'baronne',name:'Baronne Soupir',trainer:1,sight:0,talk:'g15',fixed:1});
+ m.item(37,28,'grelotor',6).item(5,19,'elixir',6).item(40,8,'tisane',5).item(8,32,'elixir',4);m.sign(24,37,'MANOIR DES REGRETS','Entrez. Ou n’entrez pas. Vous vous le demanderez longtemps.')})();
+
+/* Bourg-Silence : le village en miroir, tel qu'il serait si personne n'était sorti ce matin-là */
+(function silence(){const V=MAPS.village,W=V.w,m=new GMap('silence','Bourg-Silence',W,V.h,'.',{pal:'village',music:'silence',amb:'none',grey:1});m.wild={r:[[96,34,96],[97,33,96],[98,33,96]],rate:.1};
+ m.g=V.g.map(q=>[...q].reverse());m.o=V.o.map(q=>[...q].reverse().map(c=>c==='D'?'H':c));for(const q of V.houses)m.houses.push({...q,id:'s_'+q.id,x:W-q.x-q.w,door:q.w-1-q.door,chim:0});m.fount=[21,19];for(let y=0;y<m.h;y++)for(let x=0;x<W;x++)if(m.o[y][x]==='S')m.signs[x+','+y]=['… … …','(Les lettres sont effacées. Ou personne ne les a jamais écrites.)'];
+ for(const x of[21,22])m.warp(x,0,'manoir',x+1,1,0);
+ m.npc({x:34,y:16,dir:0,char:'mom',name:'… Maman ?',talk:'gris_mom',fixed:1}).npc({x:33,y:20,dir:0,char:'kid',name:'… Léo ?',talk:'gris_leo',fixed:1}).npc({x:7,y:16,dir:0,char:'prof',name:'… Mirabelle ?',talk:'gris_prof',fixed:1}).npc({x:14,y:21,dir:0,char:'zoe',name:'… Zoé ?',talk:'gris_zoe',fixed:1}).npc({x:21,y:21,dir:0,char:'dormeur',name:'Toi, encore endormi',talk:'essi',fixed:1,end7:1}).npc({x:23,y:22,dir:0,crea:99,name:'Essi',talk:'essi',fixed:1,end7:1});
+ m.item(39,24,'grelotor',7).item(3,33,'elixir',7)})();
 
 /* replace personnages et objets mal posés sur la case accessible la plus proche */
 for(const m of Object.values(MAPS)){if(m.indoor)continue;
