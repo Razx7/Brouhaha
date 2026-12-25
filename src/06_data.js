@@ -19,6 +19,7 @@ const MOVES={
  'Riff électrique':{t:'Éclair',p:70,acc:95,fx:{para:.15}},'Fausse note':{t:'Neutre',p:75,acc:95,fx:{foe:['def',-1],ch:.3}},'Pluie d’arpèges':{t:'Flore',p:75,acc:95},'Cuivres ardents':{t:'Braise',p:75,acc:95,fx:{brule:.15}},'Chant des fonds':{t:'Onde',p:75,acc:95},'Face B':{t:'Ombre',p:75,acc:95},'Grand Final':{t:'Braise',p:110,acc:85},
  'Rayon d’étoile':{t:'Astral',p:55,acc:100},'Chant céleste':{t:'Astral',p:80,acc:95},'Boucle infinie':{t:'Astral',p:105,acc:90},'Tempête de sable':{t:'Roc',p:85,acc:95},'Aiguillon pincé':{t:'Roc',p:65,acc:100,fx:{para:.2}},'Mirage brûlant':{t:'Braise',p:85,acc:95,fx:{brule:.2}},'Grelots piquants':{t:'Flore',p:85,acc:95},'Orage de laine':{t:'Vent',p:95,acc:90,fx:{para:.15}},'Reflet moqueur':{t:'Ombre',p:85,acc:100,fx:{foe:['def',-1],ch:.3}},'Bug sonore':{t:'Éclair',p:90,acc:95,fx:{para:.2}},
  'Air de lyre':{t:'Vent',p:85,acc:100},'Tango du marais':{t:'Onde',p:85,acc:95,fx:{drain:.3}},'Lueur égarée':{t:'Ombre',p:75,acc:100},'Solo de lave':{t:'Braise',p:95,acc:90,fx:{brule:.2}},'Lames de basalte':{t:'Roc',p:95,acc:90},'Cent aiguilles':{t:'Éclair',p:90,acc:95,fx:{para:.15}},'Jet d’encre':{t:'Onde',p:80,acc:100,fx:{foe:['atk',-1],ch:.3}},'Cor des abysses':{t:'Onde',p:95,acc:90},'Pliage coupant':{t:'Neutre',p:90,acc:100},'Glas profond':{t:'Acier',p:95,acc:90},'Souvenir volé':{t:'Ombre',p:85,acc:100,fx:{drain:.3}},'Page blanche':{t:'Ombre',p:110,acc:90},
+ 'Glands-maracas':{t:'Neutre',p:95,acc:100},'Ronflement':{t:'Flore',p:95,acc:95,fx:{foe:['atk',-1],ch:.2}},'Archet hanté':{t:'Ombre',p:95,acc:95},'Double croche':{t:'Vent',p:50,acc:100,fx:{prio:1}},'Volée noire':{t:'Vent',p:100,acc:95},'Lustre ardent':{t:'Braise',p:105,acc:90,fx:{brule:.2}},'Tour de manège':{t:'Acier',p:95,acc:95},'Pop-pop-pop':{t:'Braise',p:90,acc:100},'Clair de lune':{t:'Astral',p:90,acc:100},'Coulisse cosmique':{t:'Acier',p:100,acc:95},'Chute d’étoile':{t:'Roc',p:105,acc:90},'Dernière note':{t:'Astral',p:115,acc:90},
 };
 const SP=[
  ['Feuillou','Flore',45,49,49,45,64,.45,'Son bourgeon capte le soleil. Il pousse mieux quand on lui parle.',[[1,'Charge'],[1,'Fouet-liane'],[6,'Spore-feuille'],[10,'Vampigraine'],[14,'Berceuse']],8,14],
@@ -85,6 +86,18 @@ const SP=[
  ['Papirouette','Neutre',74,100,70,118,180,.28,'Une partition qui en a eu assez d’être rangée. Elle s’est pliée toute seule.',[[1,'Fausse note'],[1,'Bourrasque'],[63,'Air de lyre'],[67,'Pliage coupant']]],
  ['Baudrillon','Acier',102,108,110,48,190,.2,'Sa cloche attire les curieux. Ses dents aussi, mais moins longtemps.',[[1,'Tempo d’acier'],[1,'Morsure'],[64,'Chant des fonds'],[68,'Glas profond']]],
  ['Oubline','Ombre',118,112,102,112,290,.03,'Elle mange les chansons parce qu’elle n’en a jamais eu à elle. Personne ne lui en avait proposé.',[[1,'Souvenir volé'],[1,'Chant céleste'],[1,'Air de lyre'],[1,'Page blanche']]],
+ ['Maracureuil','Neutre',88,108,80,122,185,.28,'Il enterre ses maracas à l’automne et oublie où. Au printemps, la forêt fait tchic-tchic.',[[1,'Fausse note'],[1,'Morsure'],[70,'Échauffement'],[74,'Glands-maracas']]],
+ ['Potironflon','Flore',124,96,108,32,185,.28,'Ronfle en do grave. Les villages voisins règlent leurs horloges dessus.',[[1,'Pluie d’arpèges'],[1,'Gros dodo'],[70,'Grelots piquants'],[75,'Ronflement']]],
+ ['Épouviolon','Ombre',90,110,90,92,190,.24,'Censé faire peur aux corbeaux. Ils viennent de loin pour l’écouter.',[[1,'Face B'],[1,'Berceuse'],[71,'Reflet moqueur'],[76,'Archet hanté']]],
+ ['Corbécroche','Vent',84,112,78,120,190,.24,'Arrive toujours une demi-seconde avant tout le monde. C’est écrit sur sa queue.',[[1,'Air de lyre'],[1,'Double croche'],[72,'Lueur égarée'],[77,'Volée noire']]],
+ ['Bougillon','Braise',72,88,74,80,150,.32,'Demande qu’on ne lui chante pas « Joyeux anniversaire ». Il sait comment ça finit.',[[1,'Cuivres ardents'],[1,'Berceuse'],[71,'Mirage brûlant']],69,74],
+ ['Chandelyre','Braise',98,122,96,88,235,.12,'Illuminait les plus beaux bals. Il connaît encore le nom de chaque danseur.',[[1,'Mirage brûlant'],[1,'Rayon d’étoile'],[72,'Solo de lave'],[78,'Lustre ardent']]],
+ ['Galopiano','Acier',96,104,102,104,195,.22,'Galope depuis cent ans sans avoir quitté le manège. Il trouve la vue magnifique.',[[1,'Tempo d’acier'],[1,'Bourrasque'],[72,'Chant céleste'],[77,'Tour de manège']]],
+ ['Popcornet','Braise',86,102,84,100,185,.26,'Chaque grain qui saute fait une note. Le parfum caramel est livré avec.',[[1,'Cuivres ardents'],[1,'Double croche'],[73,'Riff électrique'],[76,'Pop-pop-pop']]],
+ ['Sélénote','Astral',92,100,88,116,195,.24,'Saute si haut qu’il entend la mer des deux côtés de la nuit.',[[1,'Rayon d’étoile'],[1,'Berceuse'],[74,'Chant céleste'],[78,'Clair de lune']]],
+ ['Astrombone','Acier',98,110,108,76,195,.22,'Joue très fort dans l’espace, où personne ne l’entend. Il attend toujours les applaudissements.',[[1,'Tempo d’acier'],[1,'Rayon d’étoile'],[74,'Bug sonore'],[79,'Coulisse cosmique']]],
+ ['Météorgue','Roc',112,118,122,42,200,.18,'Tombé du ciel en pleine toccata. Il a fini le morceau dans le cratère.',[[1,'Lames de basalte'],[1,'Blindage'],[75,'Solo de lave'],[80,'Chute d’étoile']]],
+ ['Coda','Astral',124,118,112,114,300,.03,'Elle referme les chansons, doucement, comme on borde un lit. Sans elle, aucune ne pourrait recommencer.',[[1,'Clair de lune'],[1,'Volée noire'],[1,'Berceuse'],[1,'Dernière note']]],
 ].map((a,id)=>({id,name:a[0],t:a[1],hp:a[2],atk:a[3],def:a[4],spd:a[5],xp:a[6],catch:a[7],desc:a[8],learn:a[9],evo:a[10],evoL:a[11]}));
 const ITEMS={
  capsule:{n:'Grelot',ic:'grelot',d:'Son tintement invite un Brouha sauvage à devenir ton ami.',price:60,cap:1},
@@ -102,7 +115,7 @@ const typeMul=(mt,dt)=>(EFF[mt]&&EFF[mt][dt])||1;
 
 /* ===================== CARTES ===================== */
 const MAPS={};
-const SOLIDG=new Set(['~','#','v','l']),SOLIDO=new Set([...'TPYXBROLSUKHFNGVZAQJWIEM']);
+const SOLIDG=new Set(['~','#','v','l']),SOLIDO=new Set([...'TPYXBROLSUKHFNGVZAQJWIEMC1234567']);
 class GMap{
  constructor(id,name,w,h_,base,o={}){Object.assign(this,{id,name,w,h:h_,warps:{},npcs:[],items:[],signs:{},houses:[],chunks:{},deco:[],indoor:false,music:'village',pal:'village',wild:null},o);this.g=Array.from({length:h_},()=>Array(w).fill(base));this.o=Array.from({length:h_},()=>Array(w).fill(''));this.rng=mulberry(seedOf(id)+(o.seed||0));MAPS[id]=this}
  in(x,y){return x>=0&&y>=0&&x<this.w&&y<this.h}
@@ -369,6 +382,40 @@ room('shop4','Bazar du Ponton',['#############','#############','#eee.bkb.eee#',
  m.npc({x:17,y:26,dir:0,char:'archiviste',name:'Archiviste Index',trainer:1,sight:4,fixed:1,team:[[61,66],[59,66]],prize:1350,talk:['Chut. Une chanson rangée est une chanson sauvée. Tu fais trop de bruit pour être classé.'],lose:'… Rayon « défaites », donc.',after:['Dame Sourdine range tout elle-même. Elle dit qu’ainsi, rien ne se perd plus jamais.']}).npc({x:30,y:21,dir:0,char:'archiviste',name:'Archiviste Marge',trainer:1,sight:4,fixed:1,team:[[60,67],[62,67],[59,67]],prize:1400,talk:['Les étagères se vident la nuit. On croit que c’est l’humidité. Ne le répète pas !'],lose:'Ça, je ne l’écrirai pas.',after:['Il y a des trous dans les pages. Des petits trous ronds. Comme… des bouchées.']})
   .npc({x:9,y:19,dir:0,char:'biblio',name:'Ondine, en mission',talk:'ondine4',fixed:1}).npc({x:19,y:4,dir:0,char:'sourdine',name:'Dame Sourdine',talk:'sourdine',fixed:1});
  m.item(6,21,'grelotor',5).item(34,22,'elixir',5).item(22,15,'tisane',3).item(24,5,'elixir',3)})();
+
+/* ===================== CHAPITRE 5 : LA DERNIÈRE NOTE ===================== */
+room('center5','Refuge des Feuilles',['#############','#############','#kp..m_..pkk#','#...........#','#..ccccccc..#','#...........#','#h.........h#','#...........#','#p.........p#','######D######'],{wallc:'#f4dcb0',rugs:[[4,6,5,2,'#c8622a']],deco:[['fen',3],['notes',8],['fen',10]]})
+ .npc({x:6,y:3,dir:0,char:'nurse5',name:'Soigneuse Ambre',talk:'nurse',fixed:1});
+room('shop5','Épicerie du Potager',['#############','#############','#eee.bkb.eee#','#...........#','#...ccccc...#','#...........#','#ee.......bb#','#...........#','#p.........p#','######D######'],{wallc:'#f0c890',rugs:[[4,6,5,2,'#8a4a2a']],deco:[['cadre',4],['horloge',8]]})
+ .npc({x:6,y:3,dir:0,char:'vendeur',name:'Cèpe, marchand',talk:'shop',fixed:1});
+
+(function automne(){const m=new GMap('automne','Val d’Automne',50,42,'d',{pal:'automne',music:'automne',amb:'leaves'}),r=m.rng;m.wild={r:[[64,30,71],[65,26,71],[67,24,72],[54,10,71],[48,10,71]],rate:.12};
+ m.ring(3,()=>'1').scatter('1',.5,'d');const p=[[25,38],[25,31],[12,27],[10,16],[24,14],[38,18],[40,8],[26,5],[25,0]];
+ m.path(p,5,'.').blob(25,33,13,5,'.').blob(11,27,7,5,'.').blob(10,16,6,5,'.').blob(25,14,8,4.4,'.').blob(39,18,7,5,'.').blob(39,8,6,4,'.').blob(26,5,6,3.6,'.').blob(40,30,6,4,'.').path([[34,32],[40,30]],3,'.');m.path([[25.5,38],[25.5,33],[12.5,28],[11,17],[24,15],[38.5,19],[40,9],[26,6],[25.5,0]],2,'=');
+ m.blob(9,30,3.6,2,',','.').blob(8,14,3,2,',','.').blob(27,12,4,1.6,',','.').blob(42,21,3,2,',','.').blob(42,7,2.6,2,',','.').blob(41,31,3.6,2,',','.').blob(19,16.5,2,1,',','.');m.rect(0,38,50,4,'~').rect(23,37,6,4,'b');for(let x=0;x<50;x++)if(m.g[37][x]==='d')m.o[37][x]='1';
+ m.house('center5',15,33,5,2,{roof:'#c8582a',win:[0,3.7],sign:'coeur',scol:'#ffb04a',wall:'#fbe8c4',flat:1},'center5',6,8);m.house('shop5',32,33,5,2,{roof:'#8a4a3a',win:[0,3.7],sign:'sac',scol:'#ffd04a',wall:'#f0d4a0',flat:1},'shop5',6,8);
+ m.scatter('1',.05,'.').scatter('6',.05,'.').scatter('U',.02,'.').scatter('u',.04,'.').put(14,24,'7').put(35,15,'7').put(22,37,'').put(23,37,'L').put(28,37,'L');
+ m.clear([[25,39],[25.5,34],[17,35]]).clear([[25.5,35],[34,35],[40,30]]).clear([[25.5,34],[13,28],[11,17],[24,15],[38.5,19],[40,9],[26,6],[25.5,0]]);for(const x of[25,26])m.warp(x,0,'foire',x-2,41,3);
+ m.npc({x:27,y:39,dir:0,char:'marin',name:'Capitaine Ressac',talk:'ferry',fixed:1}).npc({x:22,y:35,dir:0,char:'zoe',name:'Zoé',talk:'zoe6',fixed:1}).npc({x:13,y:22,dir:0,char:'cueilleur',name:'Châtaigne',trainer:1,sight:4,fixed:1,team:[[64,72],[65,72]],prize:1500,talk:['Je ramasse des feuilles depuis trois semaines. Le tas ne finit jamais. Pause duel !'],lose:'Bon. Je retourne au tas.',after:['Les arbres perdent leurs feuilles, et il en reste toujours autant. Toujours.']}).npc({x:31,y:16,dir:1,char:'cueilleur',name:'Girolle',trainer:1,sight:4,fixed:1,team:[[67,73],[54,72],[64,73]],prize:1550,talk:['Ma soupe mijote depuis lundi. Elle n’est jamais prête. J’ai du temps !'],lose:'Et la soupe qui n’est toujours pas prête…',after:['Octave attend au nord-est, devant le vieil arbre.']})
+  .npc({x:39,y:7,dir:0,char:'octave',name:'Octave, gardien de l’Automne',trainer:1,sight:0,talk:'g10',fixed:1}).npc({x:25,y:3,dir:0,char:'forain',name:'Contrôleur de tickets',talk:'gate10',gate:10,fixed:1});
+ m.item(43,29,'grelotor',5).item(7,17,'elixir',5).item(30,13,'tisane',3).item(29,4,'baume',6);m.sign(29,35,'VAL D’AUTOMNE','Bientôt l’hiver. (« Bientôt » est repeint chaque année.)')})();
+
+(function foire(){const m=new GMap('foire','Fête de Minuit',48,44,'d',{pal:'foire',music:'foire',amb:'confetti'}),r=m.rng;m.wild={r:[[71,30,75],[70,24,75],[68,28,73],[66,18,75]],rate:.12};
+ m.ring(2,()=>'2').scatter('2',.42,'d');m.rect(22,30,5,14,'p').blob(24,23,14,9,'p').rect(22,0,5,16,'p').rect(8,21,12,4,'p').blob(8,23,6,5.4,'p').rect(30,21,10,4,'p').blob(40,23,6,5.4,'p').blob(24,6,7,4,'p').blob(9,35,6,4,'.').path([[9,28],[9,33]],3,'.').blob(39,35,6,4,'.').path([[39,28],[39,33]],3,'.').blob(9,10,6,4,'.').path([[9,13],[9,18]],3,'.').blob(39,10,6,4,'.').path([[39,13],[39,18]],3,'.');
+ m.blob(9,35,4,2.6,',','.').blob(39,35,4,2.6,',','.').blob(9,10,4,2.6,',','.').blob(39,10,4,2.6,',','.');
+ for(const[x,y]of[[13,18],[17,16],[31,16],[35,18],[14,29],[34,29],[4,21],[44,21],[19,5],[29,5]])m.put(x,y,'3');for(const[x,y]of[[21,33],[27,33],[21,38],[27,38],[21,42],[27,42],[12,20],[12,26],[36,20],[36,26],[21,11],[27,11],[21,1],[27,1],[18,29],[30,29],[19,24],[29,24],[15,26],[33,26],[19,19],[29,19]])m.put(x,y,'5');
+ for(let x=21;x<=27;x++)m.put(x,21,'H');m.big=[{x:24,y:21,w:176,h:196,f:t=>wheel((t>>3)%16),n:16,r:1}];m.clear([[24,43],[24.5,30],[31,28],[33,22],[30,17],[24,14],[24,0]]).clear([[31,28],[18,28],[16,23],[8,23]]).clear([[33,23],[40,23]]);
+ for(const x of[23,24])m.warp(x,43,'automne',x+2,1,0);for(const x of[23,24])m.warp(x,0,'lune',x-3,37,3);
+ m.npc({x:20,y:31,dir:0,char:'nurse2',name:'Soigneuse de garde',talk:'nurse',fixed:1}).npc({x:28,y:31,dir:0,char:'forain',name:'Bonimenteur',talk:'arene',fixed:1}).npc({x:17,y:24,dir:0,char:'forain',name:'Jongleur Trémolo',trainer:1,sight:4,fixed:1,team:[[71,75],[68,73],[71,75]],prize:1700,talk:['Je lance trois balles ! Elles ne retombent plus ! Au secours ! Euh, je veux dire : en garde !'],lose:'Elles sont toujours en l’air…',after:['Cela fait trois semaines que j’ai les bras levés.']}).npc({x:32,y:24,dir:0,char:'forain',name:'Voyante Fermata',trainer:1,sight:4,fixed:1,team:[[66,75],[69,76],[55,75]],prize:1800,talk:['Je vois… je vois… minuit. Encore minuit. Toujours minuit. Et toi, à terre !'],lose:'Ça, je ne l’avais pas vu.',after:['La directrice est tout au nord. Elle garde les yeux sur l’horloge. Pour qu’elle ne bouge pas.']})
+  .npc({x:24,y:6,dir:0,char:'ritournelle',name:'Ritournelle, directrice de la Fête',trainer:1,sight:0,talk:'g11',fixed:1});
+ m.item(7,36,'grelotor',5).item(41,34,'elixir',5).item(7,9,'tisane',4).item(41,9,'elixir',4);m.sign(26,40,'FÊTE DE MINUIT','Ouvert jusqu’à minuit. Il est minuit.')})();
+
+(function lune(){const m=new GMap('lune','Mer de la Dernière Note',42,40,'v',{pal:'lune',music:'lune',amb:'spores'}),r=m.rng;m.wild={r:[[72,34,78],[73,28,78],[74,20,79],[47,18,78]],rate:.05,floor:'x'};
+ const p=[[20,39],[20,31],[8,25],[10,14],[23,17],[33,12],[21,5]];m.path(p,4,'x').blob(21,33,7,4.6,'x').blob(9,26,6,5,'x').blob(10,14,6,5,'x').blob(24,18,7,5,'x').blob(33,12,6,5,'x').blob(21,5,8,4.6,'x');
+ m.scatter('4',.06,'x').scatter('K',.02,'x').clear([[20,39],[20.5,32],[9,26],[11,15],[23,18],[33.5,13],[21,6]]);for(const x of[19,20,21,22]){m.set(x,38,'x');m.set(x,39,'x')}for(const x of[20,21])m.warp(x,39,'foire',x+3,1,0);for(let y=3;y<=8;y++)for(let x=18;x<=24;x++)if(m.g[y][x]==='x')m.o[y][x]='';
+ m.big=[{x:33,y:30,w:120,h:120,f:()=>earth(),n:1}];
+ m.npc({x:8,y:22,dir:0,char:'isolde',name:'Isolde, venue t’aider',trainer:1,sight:4,fixed:1,team:[[36,78],[72,78]],prize:2000,talk:['Je t’ai suivi jusqu’ici. Avant ce qui vient, laisse-moi t’échauffer !'],lose:'Tu es prêt. Vas-y.',after:['Ici, la neige ne tombe pas. Elle attend.']}).npc({x:23,y:15,dir:0,char:'victor',name:'Victor, venu t’aider',trainer:1,sight:4,fixed:1,team:[[73,79],[74,79]],prize:2100,talk:['HÉ ! ON S’ENTEND MAL, SUR LA LUNE ! UN DERNIER RÉGLAGE ?'],lose:'MOTEUR AU POIL !',after:['LE CYGNE EST AU NORD. IL N’A PAS L’AIR MÉCHANT. IL A L’AIR FATIGUÉ.']}).npc({x:34,y:9,dir:0,char:'maestro',name:'Maestro Métronome',talk:'maestro5',fixed:1}).npc({x:21,y:4,dir:0,crea:75,name:'Coda',talk:'coda',fixed:1,end5:1});
+ m.item(12,27,'grelotor',6).item(6,14,'elixir',6).item(28,19,'tisane',4)})();
 
 /* replace personnages et objets mal posés sur la case accessible la plus proche */
 for(const m of Object.values(MAPS)){if(m.indoor)continue;

@@ -41,6 +41,11 @@ const CHAR={
  ferreol:{skin:'#a8683f',hair:'#ff8a3a',hs:'pointes',top:'#3a2f40',pants:'#5a3a34',shoe:'#241c28',coat:'#c8402a',beard:1,scarf:'#ffd24a',eye:'#ffa02a'},
  archiviste:{skin:'#e8d0c8',hair:'#5a6a9a',hs:'bob',top:'#dfeaf6',pants:'#3a4a7a',shoe:'#24284a',coat:'#6a8ab8',eye:'#4a5a9a'},
  sourdine:{skin:'#f0dcd8',hair:'#e8e4f4',hs:'long',top:'#3a2f6a',pants:'#2a2250',shoe:'#1d1634',coat:'#5a4a98',scarf:'#c8b8f0',dress:1,eye:'#7a5af0'},
+ nurse5:{skin:'#e8b890',hair:'#c8582a',hs:'long',top:'#fff4e0',pants:'#a8542a',shoe:'#5a3424',apron:'#f0a050',dress:1,eye:'#8a4a1a'},
+ cueilleur:{skin:'#d8a880',hair:'#8a3a1a',hs:'court',top:'#d88a3a',pants:'#5a4430',shoe:'#3a2820',coat:'#a84a2a',scarf:'#ffd86a',hat:'bandeau',hatc:'#7a8a3a',eye:'#6a3a1a'},
+ octave:{skin:'#e8c8a8',hair:'#e8e4e0',hs:'court',top:'#fff0d8',pants:'#6a4a3a',shoe:'#3a2820',coat:'#b8622a',beard:1,scarf:'#d8402a',eye:'#8a5a2a'},
+ forain:{skin:'#c8946a',hair:'#2a2038',hs:'meches',top:'#fff4f0',pants:'#d83a5a',shoe:'#2a1a30',coat:'#e8465a',scarf:'#ffd04a',eye:'#5a3a7a'},
+ ritournelle:{skin:'#f4d8d0',hair:'#ff5a9a',hs:'pointes',top:'#ffe49a',pants:'#5a2a7a',shoe:'#2a1a40',coat:'#8a2a8a',dress:1,scarf:'#ffd04a',hat:'casque',hatc:'#ffd04a',eye:'#d83a8a'},
 };
 const PEO={};let REC=null;/* atelier 3D : quand il est actif, le dessin est enregistré pour être mis en volume */
 /* sprite 32×40, pieds à y=38 ; fr : 0 repos, 1/3 enjambées, 2 passage */
