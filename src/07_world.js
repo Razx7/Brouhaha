@@ -155,7 +155,9 @@ async function doWarp(w){G.mode='warp';IN.stack=[];if(MAPS[w.map].indoor||curMap
   /* libère le terrain des cartes quittées */for(const q of Object.values(MAPS))if(q!==curMap()&&!q.indoor){q.chunks={}}else if(q!==curMap())q.room=null;
   warm();if(/^center/.test(G.map))G.flags.refuge=G.map;G.banner={text:curMap().name,t:0};playMusic(musicFor(curMap()));autosave();refreshExplore();prepFor(curMap());await sleep(60);await fadeTo(0,220);G.mode='explore'}
 /* pendant le fondu : dessins et terrain visibles sont préparés d'avance */
-function warm(){const m=curMap();for(const n of npcsOf(m))if(n.char)for(let d=0;d<4;d++)person(n.char,d);for(let d=0;d<4;d++)for(let f=0;f<4;f++)person('player',d,f,f?0:1);
+/* images du héros préparées une à une, pour ne jamais bloquer */
+const HTODO=[];function heroPrep(){if(HTODO.length)hero('player',...HTODO.shift())}
+function warm(){const m=curMap();for(const n of npcsOf(m))if(n.char)for(let d=0;d<4;d++)person(n.char,d);for(let d=0;d<4;d++)hero('player',d);HTODO.length=0;for(const[q,n]of[['walk',8],['idle',4],['run',8]])for(const d of[1,2,0,3])for(let f=0;f<n;f++)HTODO.push([d,q,f]);for(let f=0;f<4;f++)HTODO.push([0,'joy',f])
   const l=G.team.find(c=>c.hp>0);if(l)for(let f=0;f<5;f++){creature(l.id,.5,false,f);creature(l.id,.5,true,f)}
   if(m.indoor){roomCanvas(m);return}
   if(!m.warmed){m.warmed=1;for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const f=OBJ[m.o[y][x]];if(f)f(x,y,m)}for(const h_ of m.houses)house(h_);for(let v=0;v<4;v++)for(let f=0;f<4;f++)tallRow(v,f,m.pal);if(m.fount)for(let f=0;f<3;f++)fountain(f);if(m.big)for(const q of m.big)for(let f=0;f<q.n;f++)q.f(f*8);clouds()}
@@ -241,12 +243,15 @@ function renderWorld(){const m=curMap(),p=G.p,t=G.t,[ox,oy]=camera(),[px,py]=pPo
     if(m.cave){const X=m.cave[0]*TS-ox,Y=(m.cave[1]-1)*TS-oy;const q=cx.createLinearGradient(0,Y,0,Y+58);q.addColorStop(0,'rgba(10,4,30,.96)');q.addColorStop(1,'rgba(10,4,30,0)');cx.fillStyle=q;cx.fillRect(X,Y,64,58)}}
   for(const i of m.items)if(!G.flags['i_'+i.id]){const X=i.x*TS-ox,Y=i.y*TS-oy;ev(i.y*TS+20,()=>{cx.globalAlpha=.3;cx.drawImage(shadow(16),X+9,Y+23);cx.globalAlpha=1;cx.drawImage(orb(i.k==='page'?'page':'g'),X+6,Y+5-(Math.abs(Math.sin(t/16+i.x))*4|0));if((t+i.x*9)%70<14){cx.fillStyle='#fff';const q=(t+i.x*9)%70;cx.fillRect(X+22,Y+4-(q>>2),1,7);cx.fillRect(X+19,Y+7-(q>>2),7,1)}});light(X+16,Y+14,22,'#ffe08a',.6)}
   for(const n of npcsOf(m)){const X=n.x*TS+(n.mv?n.mv[0]*n.pr:0),Y=n.y*TS+(n.mv?n.mv[1]*n.pr:0);ev(Y+24,()=>{const sx=X-ox,sy=Y-oy;cx.globalAlpha=.3;cx.drawImage(shadow(n.crea!=null?50:20),sx+16-(n.crea!=null?25:10),sy+(n.crea!=null?22:25));cx.globalAlpha=1;
-      if(n.crea!=null){const c=creature(n.crea,1,false,(t>>4)%4);cx.drawImage(c,sx+16-38,sy+30-c.height)}else cx.drawImage(person(n.char,n.dir,n.mv?[1,2,3,2][(n.pr>>3)%4]:0,((t+n.x*31)>>5)&1),sx,sy-9);
+      if(n.crea!=null){const c=creature(n.crea,1,false,(t>>4)%4);cx.drawImage(c,sx+16-38,sy+30-c.height)}else {const c=person(n.char,n.dir,n.mv?[1,2,3,2][(n.pr>>3)%4]:0,((t+n.x*31)>>5)&1);cx.drawImage(c,sx+16-(c.width>>1),sy+31-c.height)}
       if(n.emo>0){n.emo--;drawEmote('!',sx+16,sy-(n.crea!=null?44:12))}else if(questMark(n))drawEmote('!',sx+16,sy-(n.crea!=null?44:12))})}
   /* compagnon */
   const lead=G.team.find(c=>c.hp>0),f=G.fol;
   if(lead&&f.on){const q=p.moving?p.prog/TS:1,X=lerp(f.ox,f.x,q)*TS,Y=lerp(f.oy,f.y,q)*TS;if(Math.abs(X-px)+Math.abs(Y-py)>6)ev(Y+23,()=>{const mv=p.moving,c=creature(lead.id,.5,f.dir===3,mv?(t>>2)%4:(t%200<6?4:(t>>4)%4)),hop=mv?Math.abs(Math.sin(q*Math.PI*2))*4|0:0;cx.globalAlpha=.3;cx.drawImage(shadow(22),X-ox+5,Y-oy+23);cx.globalAlpha=1;cx.drawImage(c,X-ox-3|0,Y-oy-6-hop|0);if(f.emo>0){f.emo--;drawEmote(f.ek||'♥',X-ox+16,Y-oy-2)}})}
-  ev(py+24.5,()=>{const s=p.moving?[1,2,3,2][(p.st>>3)%4]:0;cx.globalAlpha=.3;cx.drawImage(shadow(20),px-ox+6,py-oy+25);cx.globalAlpha=1;cx.drawImage(person('player',p.dir,s,(t>>5)&1),px-ox,py-oy-9)});
+  ev(py+24.5,()=>{const rn=IN.run||G.runLock,X=px-ox-6|0,Y=py-oy-21|0;cx.globalAlpha=.3;cx.drawImage(shadow(22),px-ox+5,py-oy+25);cx.globalAlpha=1;let c;
+    /* joie en recevant un cadeau, tête qui bat la mesure quand on attend, sinon marche ou course */
+    if(p.moving)G.joy=0;if(G.joy>0){G.joy--;c=hero('player',0,'joy',(G.joy>>2)&3)}else if(p.moving)c=hero('player',p.dir,rn?'run':'walk',(p.st/(rn?8:6)|0)&7);else if(p.idle>360&&G.mode==='explore'){c=hero('player',p.dir,'groove',(t>>4)&3,t%190<7?1:0);const q=t%96;if(q<60){cx.globalAlpha=1-q/60;drawEmote('♪',px-ox+(((t/96|0)&1)?30:4)+Math.sin(q/9)*3|0,py-oy-12-(q>>2));cx.globalAlpha=1}}else c=hero('player',p.dir,'idle',(t>>4)&3,t%210<7?1:0);
+    cx.drawImage(c,X,Y)});
   E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]();
   for(let i=PT.length-1;i>=0;i--){const q=PT[i];q.x+=q.vx;q.y+=q.vy;q.vy+=q.g;if(--q.l<=0){PT.splice(i,1);continue}cx.fillStyle=q.c;cx.fillRect(q.x-ox|0,q.y-oy|0,q.s,q.s)}
   /* lumière */

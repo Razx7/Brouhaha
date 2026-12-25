@@ -45,7 +45,7 @@ function renderBattle(){layoutBattle();const W=VW,H=VH;let sx=0,sy=0;if(B.shake>
     if(!d3){cx.globalAlpha=.3*clamp(o.a,0,1)*Math.min(1,o.s);const s=shadow(Math.round(k*46));cx.drawImage(s,Math.round(base.x-s.width/2+o.x*.7),base.y-(s.height>>1));cx.globalAlpha=clamp(o.a,0,1);
     cx.drawImage(o.white>0?tinted2('cr'+c.id+k+back,()=>creature(c.id,k,back,0),'#ffffff'):im,x,y,w,h_);cx.globalAlpha=1}
     if(st&&G.t%60<40)txt('z',x+w*.7+(G.t%60)/5,y+6-(G.t%60)/4,{size:12,b:1,color:'#fff',line:'#4a4a8a'});if(c.st==='brule'&&G.t%9===0)B.parts.push({x:base.x+rnd(-16,16),y:base.y-rnd(10,40),vx:0,vy:-.7,g:0,l:20,max:20,c:pick(['#ff7a2a','#ffd23a']),s:2});if(c.st==='para'&&G.t%22===0)B.parts.push({x:base.x+rnd(-20,20),y:base.y-rnd(10,45),vx:0,vy:0,g:0,l:7,max:7,c:'#ffe95c',s:4})};
-  if(!d3&&B.intro>0&&B.tr&&!B.fo.vis&&B.tr.char){const c=person(B.tr.char,0,0,(G.t>>5)&1);cx.drawImage(c,FO.x-32+B.intro*W*.6,FO.y-74,64,80)}
+  if(!d3&&B.intro>0&&B.tr&&!B.fo.vis&&B.tr.char){const c=person(B.tr.char,0,0,(G.t>>5)&1);cx.drawImage(c,FO.x-c.width+B.intro*W*.6,FO.y+6-c.height*2,c.width*2,c.height*2)}
   spriteB(B.fo,FO,B.foe,B.kf,false);spriteB(B.al,AL,B.ally,B.ka,true);
   for(const w of B.waves){cx.globalAlpha=clamp(1-w.r/w.max,0,1);ringPx(w.x,w.y,w.r,w.c,w.w||2);cx.globalAlpha=1}
   if(B.cap){const c=B.cap;cx.save();cx.translate(Math.round(c.x),Math.round(c.y));cx.rotate(c.r||0);cx.drawImage(grelot(20,c.k),-10,-13);cx.restore()}

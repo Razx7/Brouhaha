@@ -6,6 +6,7 @@ Bourg-Herbette, le village le plus bruyant du monde, perd peu à peu ses sons. C
 
 - 7 chapitres, 23 régions, 22 intérieurs, 164 créatures originales (75 lignées d’évolution), évolutions, dresseurs, quêtes et boutique
 - combats au tour par tour et en rythme : appuyez quand l'anneau rejoint le cercle, et remplissez la jauge de Vacarme
+- héros à personnaliser (peau, coupe, cheveux, haut, bas, casque), avec marche, course, attente en musique et saut de joie
 - combats en 3D (WebGL 2, repli automatique en 2D) avec caméra mobile, rendu en style pixel
 - 37 musiques composées et synthétisées par le jeu, préparées en arrière-plan
 - jour, nuit, pluie, et un compagnon qui vous suit

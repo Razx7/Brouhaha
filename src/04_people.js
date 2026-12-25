@@ -62,6 +62,7 @@ const CHAR={
 const PEO={};let REC=null;/* atelier 3D : quand il est actif, le dessin est enregistré pour être mis en volume */
 /* sprite 32×40, pieds à y=38 ; fr : 0 repos, 1/3 enjambées, 2 passage */
 function person(key,dir,fr=0,br=0){
+  if(HEROES[key])return hero(key,dir,fr?'walk':'idle',fr?[0,2,4,6][fr]:br);
   const id=key+dir+fr+br;if(PEO[id]&&!REC)return PEO[id];
   if(dir===2){const c=person(key,1,fr,br),[o,g]=mkCanvas(c.width,c.height);g.translate(c.width,0);g.scale(-1,1);g.drawImage(c,0,0);return PEO[id]=o}
   const P=CHAR[key],s=REC?new REC(32,40,3):new Sculpt(32,40),side=dir===1,back=dir===3,st=fr===1?1:fr===3?-1:0,by=(fr===2||fr===0&&br)?0:fr?1:0,u=fr===0&&br?.6:0;
