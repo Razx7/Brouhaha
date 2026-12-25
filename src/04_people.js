@@ -46,6 +46,12 @@ const CHAR={
  octave:{skin:'#e8c8a8',hair:'#e8e4e0',hs:'court',top:'#fff0d8',pants:'#6a4a3a',shoe:'#3a2820',coat:'#b8622a',beard:1,scarf:'#d8402a',eye:'#8a5a2a'},
  forain:{skin:'#c8946a',hair:'#2a2038',hs:'meches',top:'#fff4f0',pants:'#d83a5a',shoe:'#2a1a30',coat:'#e8465a',scarf:'#ffd04a',eye:'#5a3a7a'},
  ritournelle:{skin:'#f4d8d0',hair:'#ff5a9a',hs:'pointes',top:'#ffe49a',pants:'#5a2a7a',shoe:'#2a1a40',coat:'#8a2a8a',dress:1,scarf:'#ffd04a',hat:'casque',hatc:'#ffd04a',eye:'#d83a8a'},
+ nurse6:{skin:'#8a5a3a',hair:'#1f2a24',hs:'long',top:'#f0ffe8',pants:'#2f8a5a',shoe:'#5a3a24',apron:'#7ad86a',dress:1,eye:'#3a6a3a'},
+ pisteur:{skin:'#9a6844',hair:'#2a2028',hs:'court',top:'#e8d06a',pants:'#6a5a34',shoe:'#3a2c20',coat:'#4a8a4a',scarf:'#ff7a4a',hat:'bandeau',hatc:'#e8463a',eye:'#4a3a2a'},
+ djemba:{skin:'#6e4530',hair:'#241a24',hs:'pointes',top:'#ffb42e',pants:'#c8402a',shoe:'#4a2c20',coat:'#2f9a6a',dress:1,scarf:'#ffe06a',eye:'#d8862a'},
+ citadin:{skin:'#e8c0a0',hair:'#3a3a6a',hs:'meches',top:'#4a4a7a',pants:'#24244a',shoe:'#ff5ab0',coat:'#5a5a9a',hat:'casque',hatc:'#ff5ab0',eye:'#4a5ac8'},
+ citadine:{skin:'#c08a64',hair:'#4af0e0',hs:'bob',top:'#ff5ab0',pants:'#2a2450',shoe:'#4af0e0',hat:'casque',hatc:'#4af0e0',eye:'#8a3ac8'},
+ solo:{skin:'#e0b490',hair:'#e8e0f8',hs:'pointes',top:'#1d1834',pants:'#1d1834',shoe:'#ffd04a',coat:'#e8edf8',hat:'casque',hatc:'#ffd04a',scarf:'#ffd04a',eye:'#5a6ac8'},
 };
 const PEO={};let REC=null;/* atelier 3D : quand il est actif, le dessin est enregistré pour être mis en volume */
 /* sprite 32×40, pieds à y=38 ; fr : 0 repos, 1/3 enjambées, 2 passage */
