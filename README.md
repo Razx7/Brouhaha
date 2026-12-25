@@ -4,7 +4,7 @@ Jeu d'aventure en pixel art, jouable au clavier et au tactile, dans un seul fich
 
 Bourg-Herbette, le village le plus bruyant du monde, perd peu à peu ses sons. Choisissez un Brouha, gagnez les trois carillons des gardiens et découvrez ce qui se cache dans la Grotte du Silence.
 
-- 7 chapitres, 23 régions, 22 intérieurs, 120 créatures originales (31 lignées d’évolution), évolutions, dresseurs, quêtes et boutique
+- 7 chapitres, 23 régions, 22 intérieurs, 140 créatures originales (51 lignées d’évolution), évolutions, dresseurs, quêtes et boutique
 - combats au tour par tour et en rythme : appuyez quand l'anneau rejoint le cercle, et remplissez la jauge de Vacarme
 - combats en 3D (WebGL 2, repli automatique en 2D) avec caméra mobile, rendu en style pixel
 - 37 musiques composées et synthétisées par le jeu, préparées en arrière-plan
